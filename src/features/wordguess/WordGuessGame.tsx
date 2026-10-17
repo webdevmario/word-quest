@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNav } from '@/app/nav';
 import { useCurrentProfile } from '@/app/useCurrentProfile';
 import { GameHud } from '@/components/GameHud';
-import { Mascot } from '@/components/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { localMeaning } from '@/dictionary/lookup';
@@ -14,7 +13,7 @@ import { useDictionary } from '@/dictionary/useDictionary';
 import { GuessGrid } from '@/features/wordguess/GuessGrid';
 import { GuessKeyboard } from '@/features/wordguess/GuessKeyboard';
 import { rain } from '@/fx/confetti';
-import { celebrate, mascotSay, queueBadges, titleReveal } from '@/fx/fxBus';
+import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
 import { buzz } from '@/fx/haptics';
 import { sound } from '@/fx/sound';
 import type { Badge } from '@/game/progression';
@@ -171,7 +170,7 @@ export function WordGuessGame() {
         ].filter((c): c is string => !!c),
       });
     } else {
-      mascotSay('oops', `So close! The word was ${round.answer}.`, 3500);
+      say(`So close! The word was ${round.answer}.`, 'info', 3500);
     }
     setTimeout(
       () => setResult({ won, tries, points, badges: rewards.badges }),
@@ -188,9 +187,6 @@ export function WordGuessGame() {
     const known = answerPool(rules.length).includes(word) || dict?.isWord(word);
     if (!known) {
       reject(dict ? 'Not in the word list' : 'Still opening the dictionary…');
-      if (dict) {
-        mascotSay('think', 'Hmm, I don’t know that word.', 1800);
-      }
       return;
     }
     if (rules.strict) {
@@ -225,7 +221,7 @@ export function WordGuessGame() {
       } else if (next.length >= rules.maxGuesses) {
         finish(false, next.length);
       } else if (next.length === 3 && !usedClue) {
-        mascotSay('think', 'Stuck? Tap “Show clue” for a hint.', 3000);
+        say('Stuck? Tap “Show clue” for a hint.', 'info', 3000);
       }
     }, revealTime);
   };
@@ -301,9 +297,6 @@ export function WordGuessGame() {
       />
 
       <div className="mt-3 flex items-start justify-center gap-3">
-        <div className="hidden w-24 shrink-0 pt-6 sm:block">
-          <Mascot className="h-28 w-24" />
-        </div>
         <div className="flex flex-col items-center gap-3">
           <div className="relative" ref={gridRef}>
             <GuessGrid

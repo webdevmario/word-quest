@@ -67,8 +67,7 @@ export function TileGuide({
           }
         >
           Tap letters that touch, or drag across them. Tap the last letter again
-          or press Submit to send the word. Longer words score a lot more, and
-          Inky gobbles them up!
+          or press Submit to send the word. Longer words score a lot more.
         </Section>
 
         <Section
@@ -131,7 +130,7 @@ export function TileGuide({
           art={<span className="text-3xl">🔀</span>}
         >
           Shuffle gives you new letters (once fires have started, it costs a
-          fire tile). Ask Inky shows a word you can make.
+          fire tile). Hint lights up a word you can make.
         </Section>
       </div>
       <Button variant="gilt" className="mt-4 w-full" onClick={onClose}>

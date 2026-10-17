@@ -13,7 +13,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNav } from '@/app/nav';
 import { useCurrentProfile } from '@/app/useCurrentProfile';
 import { GameHud } from '@/components/GameHud';
-import { Mascot } from '@/components/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { speak } from '@/dictionary/speech';
@@ -25,7 +24,7 @@ import { TileGuide } from '@/features/wordworm/TileGuide';
 import { WormResults } from '@/features/wordworm/WormResults';
 import type { WormResultsData } from '@/features/wordworm/WormResults';
 import { rain } from '@/fx/confetti';
-import { celebrate, mascotSay, queueBadges, titleReveal } from '@/fx/fxBus';
+import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
 import { buzz } from '@/fx/haptics';
 import { sound } from '@/fx/sound';
 import { GEM_COLORS } from '@/game/appearance';
@@ -117,15 +116,11 @@ export function WordWormGame() {
   const progress = Math.min(1, (score - chapterStart) / goal);
   const danger = fireLevel(board) === 'danger';
 
-  // Inky warns once each time a fire tile gets close to the bottom.
+  // Warn once each time a fire tile gets close to the bottom.
   useEffect(() => {
     if (danger) {
       sound.fire();
-      mascotSay(
-        'oops',
-        'Watch out! A fire tile is almost at the bottom!',
-        3500
-      );
+      say('Watch out! A fire tile is almost at the bottom!', 'warn', 3500);
     }
   }, [danger]);
 
@@ -235,8 +230,6 @@ export function WordWormGame() {
       tiles,
       board: boardRect ?? new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0),
       chips,
-      feedInky: true,
-      letters: used.map((t) => t.letter),
     });
     if (result.gemSpawned || isBonus) {
       setTimeout(() => sound.shimmer(), 500);
@@ -250,11 +243,7 @@ export function WordWormGame() {
     if (result.fireSpawned) {
       setTimeout(() => {
         sound.fire();
-        mascotSay(
-          'oops',
-          'Uh oh, a fire tile! Use it in a word to put it out.',
-          3200
-        );
+        say('A fire tile! Use it in a word to put it out.', 'warn', 3200);
       }, 1500);
     }
 
@@ -337,7 +326,7 @@ export function WordWormGame() {
     setPath([]);
     setShuffles((s) => s - 1);
     sound.whoosh();
-    mascotSay('think', 'Fresh letters!', 1500);
+    say('Fresh letters!', 'info', 1500);
   };
 
   const onHint = () => {
@@ -347,16 +336,16 @@ export function WordWormGame() {
     const found = findWords(board, dict, minLength);
     const hint = pickHint(found, (w) => dict.isCommon(w));
     if (!hint) {
-      mascotSay('think', 'Hmm, I can’t spot one. Try a shuffle!', 3000);
+      say('No words to spot right now. Try a shuffle!');
       return;
     }
     setHints((h) => h - 1);
     setPath([]);
     setHintIds(new Set(hint.path.map((p) => tileAt(board, p)?.id ?? -1)));
     setTimeout(() => setHintIds(new Set()), 3500);
-    mascotSay(
-      'think',
-      `I spy a ${hint.word.length}-letter word starting with ${hint.word[0]}…`,
+    say(
+      `Look for a ${hint.word.length}-letter word starting with ${hint.word[0]}`,
+      'info',
       3500
     );
   };
@@ -527,10 +516,6 @@ export function WordWormGame() {
         </div>
 
         <aside className="flex w-full max-w-[480px] flex-col gap-3 lg:w-80">
-          <div className="hidden h-36 lg:block">
-            <Mascot className="mx-auto h-full w-32" target />
-          </div>
-
           {/* The word being built. */}
           <div
             className={clsx(
@@ -540,7 +525,6 @@ export function WordWormGame() {
             )}
             aria-live="polite"
           >
-            <Mascot className="-my-2 h-16 w-14 shrink-0 lg:hidden" target />
             <div className="flex min-w-0 flex-1 flex-wrap gap-1">
               <AnimatePresence initial={false}>
                 {tokens.map((letter, i) => (
@@ -606,7 +590,7 @@ export function WordWormGame() {
               className="!h-16 flex-col gap-0.5"
             >
               <Lightbulb className="size-5" aria-hidden />
-              <span className="text-xs">Ask Inky {hints}</span>
+              <span className="text-xs">Hint {hints}</span>
             </Button>
             <Button
               variant="wood"

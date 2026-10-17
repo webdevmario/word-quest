@@ -6,7 +6,6 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNav } from '@/app/nav';
 import { useCurrentProfile } from '@/app/useCurrentProfile';
 import { GameHud, Timer } from '@/components/GameHud';
-import { Mascot } from '@/components/Mascot';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { speak } from '@/dictionary/speech';
@@ -14,7 +13,7 @@ import { WordToast } from '@/features/learn/WordToast';
 import type { ToastWord } from '@/features/learn/WordToast';
 import { PuzzleResults } from '@/features/wordsearch/PuzzleResults';
 import type { ResultsData } from '@/features/wordsearch/PuzzleResults';
-import { celebrate, mascotSay, queueBadges, titleReveal } from '@/fx/fxBus';
+import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
 import { buzz } from '@/fx/haptics';
 import { sound } from '@/fx/sound';
 import { FOUND_COLORS, GOLDEN_COLOR } from '@/game/appearance';
@@ -336,11 +335,7 @@ export function WordSearchGame() {
     setHintCell(key(word.cells[0] as Cell));
     setTimeout(() => setHintCell(null), 2800);
     sound.tap();
-    mascotSay(
-      'think',
-      `Look for the ${word.text[0]} that starts ${word.text}!`,
-      3000
-    );
+    say(`Look for the ${word.text[0]} that starts ${word.text}!`, 'info', 3000);
   };
 
   const playAgain = () => {
@@ -426,9 +421,6 @@ export function WordSearchGame() {
         </div>
 
         <aside className="w-full max-w-[620px] lg:w-72">
-          <div className="hidden h-32 lg:block">
-            <Mascot className="mx-auto h-full w-28" />
-          </div>
           <div className="wood rounded-[24px] p-4">
             <h2 className="flex items-center justify-between font-display text-xl font-semibold text-parchment-50">
               <span>

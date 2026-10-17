@@ -5,7 +5,6 @@ import { motion } from 'motion/react';
 import { useNav } from '@/app/nav';
 import { BookCover } from '@/components/BookCover';
 import { Logo } from '@/components/Logo';
-import { InkyArt } from '@/components/Mascot';
 import { titleFor } from '@/game/progression';
 import { useAppData } from '@/store/appStore';
 
@@ -36,6 +35,33 @@ function ShelfSlot({
     >
       {children}
     </motion.div>
+  );
+}
+
+/** A little pile of books to keep the shelf company. */
+function BookStack() {
+  const books = [
+    { color: '#6B3FA0', width: 'w-28', tilt: '-rotate-2' },
+    { color: '#A8661A', width: 'w-32', tilt: 'rotate-1' },
+    { color: '#1C7C83', width: 'w-24', tilt: '-rotate-1' },
+  ];
+  return (
+    <div
+      className="flex h-52 w-40 flex-col items-center justify-end"
+      aria-hidden
+    >
+      {books.map((b) => (
+        <span
+          key={b.color}
+          className={clsx('block h-7 rounded-sm shadow-md', b.width, b.tilt)}
+          style={{
+            background: `linear-gradient(180deg, color-mix(in oklab, ${b.color} 80%, white), ${b.color} 30%, color-mix(in oklab, ${b.color} 75%, black))`,
+            boxShadow:
+              'inset 0 0 0 1px rgba(240,207,114,.35), 0 3px 6px rgba(0,0,0,.4)',
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -118,9 +144,7 @@ export function HomeScreen() {
         )}
 
         <ShelfSlot delay={0.9} className="hidden sm:flex" decorative>
-          <div className="flex h-52 w-28 items-end">
-            <InkyArt mood="idle" />
-          </div>
+          <BookStack />
           <Plank />
         </ShelfSlot>
       </section>
