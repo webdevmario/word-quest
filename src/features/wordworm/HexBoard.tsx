@@ -4,8 +4,37 @@ import { useEffect, useRef, useState } from 'react';
 import { GEM_COLORS } from '@/game/appearance';
 import { letterValue } from '@/game/scoring';
 import type { Board, Pos } from '@/game/wordworm/board';
+import { dropPlan } from '@/game/wordworm/dropPlan';
+import type { TileMove } from '@/game/wordworm/dropPlan';
 
+import type { Transition } from 'motion/react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+
+const SETTLE: Transition = {
+  type: 'spring',
+  stiffness: 420,
+  damping: 32,
+};
+
+/** Used tiles pop first; the tiles above wait a beat, then fall. */
+const POP_SECONDS = 0.24;
+const FALL_DELAY = 0.1;
+
+/**
+ * A fall that speeds up like gravity, then lands with a small bounce. Longer
+ * drops take a little longer, and columns start one after another in a wave.
+ */
+function fallTransition(move: Extract<TileMove, { kind: 'fall' }>): Transition {
+  return {
+    y: {
+      duration: 0.2 + 0.09 * Math.sqrt(move.rows),
+      delay: FALL_DELAY + move.col * 0.02,
+      times: [0, 0.72, 0.86, 1],
+      ease: ['easeIn', 'easeOut', 'easeIn'],
+    },
+    default: SETTLE,
+  };
+}
 
 interface HexBoardProps {
   board: Board;
@@ -51,6 +80,13 @@ export function HexBoard({
   onPointerUp,
 }: HexBoardProps) {
   const [ref, width] = useWidth();
+  // Work out how each tile moves whenever the board changes.
+  const [shown, setShown] = useState(board);
+  const [plan, setPlan] = useState<Map<number, TileMove>>(() => new Map());
+  if (board !== shown) {
+    setShown(board);
+    setPlan(dropPlan(shown, board));
+  }
   const t = width / board.cols;
   const gap = Math.max(2, t * 0.06);
   const selected = new Map(path.map((p, i) => [`${p.c}-${p.r}`, i] as const));
@@ -78,7 +114,11 @@ export function HexBoard({
       <motion.div
         ref={ref}
         className="relative w-full touch-none select-none"
-        style={{ height: t * (board.rows + 0.5) }}
+        // New tiles fall in from above, so hide anything over the top edge.
+        style={{
+          height: t * (board.rows + 0.5),
+          clipPath: 'inset(-6px -40px -40px -40px)',
+        }}
         animate={shake ? { x: [0, -8, 8, -5, 0] } : { x: 0 }}
         transition={{ duration: 0.35 }}
         onPointerDown={(e) => {
@@ -113,6 +153,33 @@ export function HexBoard({
                 const y = (r + (c % 2 ? 0.5 : 0)) * t;
                 const order = selected.get(`${c}-${r}`);
                 const label = tile.letter === 'QU' ? 'Qu' : tile.letter;
+                const move = plan.get(tile.id);
+                const motionProps =
+                  move?.kind === 'fall'
+                    ? {
+                        initial: { x, y: y - move.rows * t },
+                        animate: {
+                          x,
+                          y: [null, y, y - t * 0.07, y],
+                          scale: 1,
+                          opacity: 1,
+                        },
+                        transition: fallTransition(move),
+                      }
+                    : move?.kind === 'appear'
+                      ? {
+                          initial: { x, y, scale: 0.3, opacity: 0 },
+                          animate: { x, y, scale: 1, opacity: 1 },
+                          transition: {
+                            ...SETTLE,
+                            delay: POP_SECONDS * 0.6 + move.order * 0.018,
+                          },
+                        }
+                      : {
+                          initial: { x, y },
+                          animate: { x, y, scale: 1, opacity: 1 },
+                          transition: SETTLE,
+                        };
                 return (
                   <motion.div
                     key={tile.id}
@@ -122,19 +189,15 @@ export function HexBoard({
                     aria-label={`${label}${tile.fire ? ', on fire' : ''}${tile.gem ? `, ${tile.gem} gem` : ''}${order !== undefined ? ', selected' : ''}`}
                     className="absolute"
                     style={{ width: t - gap, height: t - gap, left: 0, top: 0 }}
-                    initial={{ x, y: y - t * 2.2, opacity: 0, scale: 0.8 }}
-                    animate={{ x, y, opacity: 1, scale: 1, rotate: 0 }}
+                    {...motionProps}
                     exit={{
-                      scale: [1, 1.35, 0],
-                      rotate: 200,
+                      scale: [1, 1.18, 0],
                       opacity: [1, 1, 0],
-                      transition: { duration: 0.45 },
-                    }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 520,
-                      damping: 34,
-                      mass: 0.9,
+                      transition: {
+                        duration: POP_SECONDS,
+                        times: [0, 0.35, 1],
+                        ease: 'easeOut',
+                      },
                     }}
                   >
                     {/* Position lives on the wrapper; effects live on the tile. */}
