@@ -132,7 +132,7 @@ export function WordGuessGame() {
 
   useEffect(() => {
     if (start.guesses.length > 0) {
-      mascotSay('think', 'Welcome back! Keep going.', 2500);
+      say('Welcome back! Keep going.', 'info', 2500);
     }
   }, [start]);
 
