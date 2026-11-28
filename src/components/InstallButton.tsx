@@ -1,16 +1,17 @@
 import { Download, Share, SquarePlus } from 'lucide-react';
 import { useState } from 'react';
 
+import { inHub } from '@/app/hub';
 import { promptInstall, useInstall } from '@/app/useInstall';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 
-/** "Add to home screen", shown only where the browser can do it. */
+/** "Add to home screen", shown only where the browser can do it, and not inside the hub. */
 export function InstallButton() {
   const kind = useInstall();
   const [showSteps, setShowSteps] = useState(false);
 
-  if (!kind) {
+  if (!kind || inHub()) {
     return null;
   }
   return (

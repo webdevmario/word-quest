@@ -6,6 +6,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Relative, so one build works at the site root (:443) and under
+  // /word-quest/ inside the Tater Tot Academy hub (:8453).
+  base: './',
   plugins: [
     react(),
     tailwindcss(),
@@ -24,8 +27,8 @@ export default defineConfig({
         background_color: '#10291f',
         display: 'standalone',
         orientation: 'any',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

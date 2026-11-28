@@ -29,23 +29,26 @@ export interface WordCelebration {
   chips: string[];
 }
 
-export type MascotMood = 'idle' | 'cheer' | 'wow' | 'think' | 'oops' | 'chomp';
+/** A short game message: a hint, a warning, or what just happened. */
+export interface GameMessage {
+  id: number;
+  text: string;
+  tone: 'info' | 'warn';
+}
 
+/** Points that fly from the word up to the score. */
 export interface Flyer {
   id: number;
   from: Point;
   to: Point;
-  /** Points fly to the score; letters fly into Inky's mouth. */
   label: string;
-  kind: 'points' | 'letter';
-  delay: number;
 }
 
 interface FxState {
   word: WordCelebration | null;
   toasts: { id: number; badge: Badge }[];
   title: { id: number; title: Title } | null;
-  mascot: { mood: MascotMood; line: string | null; id: number };
+  message: GameMessage | null;
   flyers: Flyer[];
 }
 
@@ -53,7 +56,7 @@ let state: FxState = {
   word: null,
   toasts: [],
   title: null,
-  mascot: { mood: 'idle', line: null, id: 0 },
+  message: null,
   flyers: [],
 };
 const listeners = new Set<() => void>();
@@ -100,25 +103,22 @@ function addFlyers(flyers: Omit<Flyer, 'id'>[], lifetime: number) {
   );
 }
 
-const CHEERS: Record<Tier, string[]> = {
-  nice: ['Nice one!', 'Got it!', 'Yes!'],
-  great: ['Great word!', 'Ooh, good one!', 'Wonderful!'],
-  excellent: ['Excellent!', 'What a word!', 'Brilliant!'],
-  superb: ['Superb!', 'Wow, wow, wow!', 'Spectacular!'],
-  legendary: ['Legendary!', 'Unbelievable!', 'Word wizardry!'],
-};
+let messageTimer: ReturnType<typeof setTimeout> | undefined;
 
-const pickLine = (lines: string[]) =>
-  lines[Math.floor(Math.random() * lines.length)] ?? null;
-
-let mascotTimer: ReturnType<typeof setTimeout> | undefined;
-export function mascotSay(mood: MascotMood, line: string | null, ms = 2200) {
-  clearTimeout(mascotTimer);
-  set({ mascot: { mood, line, id: nextId++ } });
-  mascotTimer = setTimeout(
-    () => set({ mascot: { mood: 'idle', line: null, id: nextId++ } }),
-    ms
-  );
+/** Shows a short message bubble, e.g. a hint or a fire warning. */
+export function say(
+  text: string,
+  tone: GameMessage['tone'] = 'info',
+  ms = 2800
+) {
+  clearTimeout(messageTimer);
+  const message = { id: nextId++, text, tone };
+  set({ message });
+  messageTimer = setTimeout(() => {
+    if (state.message?.id === message.id) {
+      set({ message: null });
+    }
+  }, ms);
 }
 
 export interface CelebrateInput {
@@ -131,10 +131,6 @@ export interface CelebrateInput {
   /** The board's rect; the banner centers on it. */
   board: DOMRect;
   chips?: string[];
-  /** Word Worm: the letters fly into Inky's mouth, like Lex in Bookworm. */
-  feedInky?: boolean;
-  /** Tile labels in order, for the letters Inky eats. */
-  letters?: string[];
 }
 
 let wordTimer: ReturnType<typeof setTimeout> | undefined;
@@ -201,37 +197,11 @@ export function celebrate(input: CelebrateInput) {
 
   const to = visibleTarget('[data-score-target]');
   if (to) {
-    addFlyers(
-      [{ from, to, label: `+${input.points}`, kind: 'points', delay: 0 }],
-      1000
-    );
-  }
-
-  const mouth = input.feedInky ? visibleTarget('[data-mascot-target]') : null;
-  if (mouth) {
-    addFlyers(
-      tiles.map((rect, i) => ({
-        from: centerOf(rect),
-        to: mouth,
-        label: input.letters?.[i] ?? '',
-        kind: 'letter' as const,
-        delay: i * 0.06,
-      })),
-      1200 + tiles.length * 60
-    );
+    addFlyers([{ from, to, label: `+${input.points}` }], 1000);
   }
 
   sound.success(tier, input.word.length);
   buzz(tier);
-  if (mouth) {
-    mascotSay('chomp', null, 700 + tiles.length * 60);
-    setTimeout(
-      () => mascotSay(big ? 'wow' : 'cheer', pickLine(CHEERS[tier])),
-      700 + tiles.length * 60
-    );
-  } else {
-    mascotSay(big ? 'wow' : 'cheer', pickLine(CHEERS[tier]));
-  }
 }
 
 export function badgeToast(badge: Badge) {
