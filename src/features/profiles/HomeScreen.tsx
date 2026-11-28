@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 
 import { useNav } from '@/app/nav';
 import { BookCover } from '@/components/BookCover';
+import { HubHomeLink } from '@/components/HubHomeLink';
 import { InstallButton } from '@/components/InstallButton';
 import { Logo } from '@/components/Logo';
 import { titleFor } from '@/game/progression';
@@ -92,6 +93,7 @@ export function HomeScreen() {
 
   return (
     <main className="mx-auto flex min-h-safe max-w-5xl flex-col px-4 pt-10 pb-8 sm:pt-16">
+      <HubHomeLink />
       <Logo />
       <p className="mt-6 text-center font-display text-2xl text-parchment-200 sm:text-3xl">
         {profiles.length
