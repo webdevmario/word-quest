@@ -3,7 +3,7 @@
 A word game for kids with three ways to play, shared player profiles, points, titles, badges, and a kid-friendly dictionary.
 
 - **Word Search** — find the hidden words from a theme. Drag across letters, or tap the first letter and then the last. Four levels, from an 8×8 grid with words going across and down to a 15×15 grid with backwards words and decoy letters.
-- **Word Worm** — a Bookworm-style game. Link touching letter tiles (odd columns sit half a tile lower, so each tile has up to six neighbors) to make any real word, and Inky the bookworm eats it. Used tiles disappear and new ones drop in.
+- **Word Worm** — a Bookworm-style game. Link touching letter tiles (odd columns sit half a tile lower, so each tile has up to six neighbors) to make any real word. Used tiles disappear and new ones drop in.
   - **Gem tiles:** long words leave gems that multiply later scores: emerald (5 letters), amber (6), sapphire (7), diamond (8), crystal (9+).
   - **Fire tiles:** short words can start fires that burn the tile below each turn. If one reaches the bottom, the game ends; use it in a word to put it out. Fire gets more frequent each chapter (on Easy it starts in chapter 3), and the board glows red when a fire is close to the bottom.
   - **Also:** a bonus word each round given as a definition clue, chapters that put out every fire, the Qu tile, shuffles, hints, and a tile guide shown the first time.
@@ -48,7 +48,7 @@ Open the folder in VS Code and accept the recommended extensions (ESLint, Pretti
 ```
 src/
 ├── app/          App shell, screen navigation, current player
-├── components/   Shared UI: buttons, dialog, book cover, mascot, HUD
+├── components/   Shared UI: buttons, dialog, book cover, HUD
 ├── dictionary/   Word list loading, kid definitions, lookup, read-aloud
 ├── features/     Screens: profiles, setup, wordsearch, wordworm, learn, trophies, parent
 ├── fx/           Celebrations: sound synth, confetti, haptics, banner layer

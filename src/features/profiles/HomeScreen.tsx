@@ -4,9 +4,9 @@ import { motion } from 'motion/react';
 
 import { useNav } from '@/app/nav';
 import { BookCover } from '@/components/BookCover';
+import { HubHomeLink } from '@/components/HubHomeLink';
 import { InstallButton } from '@/components/InstallButton';
 import { Logo } from '@/components/Logo';
-import { InkyArt } from '@/components/Mascot';
 import { titleFor } from '@/game/progression';
 import { useAppData } from '@/store/appStore';
 
@@ -40,13 +40,40 @@ function ShelfSlot({
   );
 }
 
+/** A little pile of books to keep the shelf company. */
+function BookStack() {
+  const books = [
+    { color: '#6B3FA0', width: 'w-28', tilt: '-rotate-2' },
+    { color: '#A8661A', width: 'w-32', tilt: 'rotate-1' },
+    { color: '#1C7C83', width: 'w-24', tilt: '-rotate-1' },
+  ];
+  return (
+    <div
+      className="flex h-52 w-40 flex-col items-center justify-end"
+      aria-hidden
+    >
+      {books.map((b) => (
+        <span
+          key={b.color}
+          className={clsx('block h-7 rounded-sm shadow-md', b.width, b.tilt)}
+          style={{
+            background: `linear-gradient(180deg, color-mix(in oklab, ${b.color} 80%, white), ${b.color} 30%, color-mix(in oklab, ${b.color} 75%, black))`,
+            boxShadow:
+              'inset 0 0 0 1px rgba(240,207,114,.35), 0 3px 6px rgba(0,0,0,.4)',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /**
- * Inky sits at the end of the shelf, but only where he shares a row with a
- * book: on his own he'd sit alone on an empty plank. Shelves hold 2, 3 or 4
- * slots (w-52 each) depending on the width; phones skip him. Breakpoints are
- * in rem so they sort after `sm`.
+ * The book stack sits at the end of the shelf, but only where it shares a row
+ * with a player's book: on its own it would sit alone on an empty plank.
+ * Shelves hold 2, 3 or 4 slots (w-52 each) depending on the width; phones
+ * skip it. Breakpoints are in rem so they sort after `sm`.
  */
-function inkyVisibility(slots: number) {
+function stackVisibility(slots: number) {
   return clsx(
     'hidden',
     slots % 2 !== 0 && 'sm:flex',
@@ -66,6 +93,7 @@ export function HomeScreen() {
 
   return (
     <main className="mx-auto flex min-h-safe max-w-5xl flex-col px-4 pt-10 pb-8 sm:pt-16">
+      <HubHomeLink />
       <Logo />
       <p className="mt-6 text-center font-display text-2xl text-parchment-200 sm:text-3xl">
         {profiles.length
@@ -134,12 +162,8 @@ export function HomeScreen() {
           </ShelfSlot>
         )}
 
-        <ShelfSlot delay={0.9} className={inkyVisibility(slots)} decorative>
-          <div className="flex h-52 w-28 items-end">
-            <div className="aspect-[12/13] w-full">
-              <InkyArt mood="idle" />
-            </div>
-          </div>
+        <ShelfSlot delay={0.9} className={stackVisibility(slots)} decorative>
+          <BookStack />
           <Plank />
         </ShelfSlot>
       </section>

@@ -10,9 +10,9 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
   {
     ignores: [
+      '.claude',
       'dist',
       'coverage',
-      'prototype',
       'playwright-report',
       'test-results',
     ],

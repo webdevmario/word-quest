@@ -15,7 +15,7 @@ npm run test:e2e   # Playwright smoke tests (starts the dev server)
 - `src/game/` is pure TypeScript with no React. Put rules, scoring and generation here and test them with a seeded RNG (`seededRng`). Every function that uses randomness takes an `rng` argument.
 - `src/store/appStore.ts` holds one `AppData` object. Change it only through `updateData()`, normally via `src/store/actions.ts`. Actions return `Rewards` (new badges, new title, whether the word is new to the Word Book) so screens can celebrate.
 - `src/services/storage.ts` is the only file that touches localStorage. Bump the key and add a migration in `normalizeData` when the schema changes.
-- `src/fx/fxBus.ts` drives celebrations. Game code calls `celebrate()`, `queueBadges()`, `titleReveal()` and `mascotSay()`; `<FxLayer />` draws them. Sounds are synthesized in `fx/sound.ts`, so there are no audio files.
+- `src/fx/fxBus.ts` drives celebrations. Game code calls `celebrate()`, `queueBadges()`, `titleReveal()` and `say()` (short hint/warning bubbles); `<FxLayer />` draws them. Sounds are synthesized in `fx/sound.ts`, so there are no audio files.
 - Word Worm board: column-major `columns[c][r]`, row 0 at the top, odd columns shifted half a tile down. `neighbors()` encodes that. Tiles keep an `id` so React/Motion can animate gravity.
 - Navigation is a small context (`app/nav.tsx`), not a router. Game screens are lazy-loaded in `app/App.tsx`.
 - Word Worm fire difficulty lives in `game/wordworm/rules.ts`; Word Guess rules, scoring and the daily word in `game/wordguess/guess.ts`. The word of the day is once per player per day: `game/wordguess/daily.ts` holds the rules, `profile.daily` saves progress so it resumes, and `recordGuessGame` ignores a second daily result.

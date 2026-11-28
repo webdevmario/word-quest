@@ -4,7 +4,6 @@ import { motion } from 'motion/react';
 
 import { useNav } from '@/app/nav';
 import { useCurrentProfile } from '@/app/useCurrentProfile';
-import { InkyArt } from '@/components/Mascot';
 import { PlayerBanner } from '@/components/PlayerBanner';
 import { Button } from '@/components/ui/Button';
 import { allThemes } from '@/game/catalog';
@@ -23,6 +22,34 @@ const START_LABELS: Record<GameMode, string> = {
   worm: 'Start Word Worm',
   guess: 'Start Word Guess',
 };
+
+/** Staggered columns like the Word Worm board, with a gem and a fire tile. */
+function MiniWorm() {
+  const columns = [
+    ['W', 'O', 'R'],
+    ['D', 'G', 'E'],
+    ['M', 'F', 'S'],
+  ];
+  return (
+    <div className="flex gap-0.5" aria-hidden>
+      {columns.map((col, c) => (
+        <div key={c} className={clsx('flex flex-col gap-0.5', c % 2 && 'mt-3')}>
+          {col.map((ch) => (
+            <span
+              key={ch}
+              className="tile size-6 text-xs"
+              data-gem={ch === 'G' ? 'emerald' : undefined}
+              data-fire={ch === 'F' ? 'true' : undefined}
+              style={{ ['--gem' as string]: '#2eb872' }}
+            >
+              {ch}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function MiniGuess() {
   const colors = ['#2eb872', '#5e4a3a', '#e8a12a', '#2eb872', '#5e4a3a'];
@@ -175,9 +202,7 @@ export function SetupScreen() {
               'worm',
               'Word Worm',
               'Link letter tiles to make any word you know.',
-              <div key="w" className="size-16">
-                <InkyArt mood="idle" />
-              </div>,
+              <MiniWorm key="w" />,
             ],
             [
               'guess',
