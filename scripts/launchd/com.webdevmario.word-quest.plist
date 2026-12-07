@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Serves the word-quest build (~/Sites/word-quest, put there by `npm run deploy`) on 127.0.0.1:5530 with
+     devkit's serve-spa; `tailscale serve` adds HTTPS on the tailnet (:443, and :8453/word-quest/ inside the Tater Tot Academy hub).
+     Install or reinstall: `install-agent com.webdevmario.word-quest` (devkit fills in the paths). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.webdevmario.word-quest</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>__BIN__/serve-spa</string>
+    <string>5530</string>
+    <string>__SITES__/word-quest</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__LOG_DIR__/serve.log</string>
+  <key>StandardErrorPath</key>
+  <string>__LOG_DIR__/serve.log</string>
+</dict>
+</plist>
