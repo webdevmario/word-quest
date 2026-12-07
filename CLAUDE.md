@@ -10,6 +10,20 @@ npm run validate   # typecheck + lint + format:check + unit tests — run before
 npm run test:e2e   # Playwright smoke tests (starts the dev server)
 ```
 
+## Hosting
+
+- Live on the tailnet at https://shady-mac-mini.taila545c3.ts.net (port 443) and inside the Tater Tot Academy hub at
+  :8453/word-quest/ (same build; `base: './'` makes it work under that path).
+- Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
+  are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
+- `npm run deploy` builds and runs `deploy-static word-quest`, which copies `dist/` to `~/Sites/word-quest/`
+  and prints the bundle name. Hard-reload after; compare that bundle name (`assets/index-<hash>.js`)
+  with `curl -s http://127.0.0.1:5530/`.
+- LaunchAgent `com.webdevmario.word-quest` (template in `scripts/launchd/`) runs devkit's `serve-spa` on
+  127.0.0.1:5530 for `~/Sites/word-quest`. `index.html` and `sw.js` are served no-cache, so the PWA picks up a new deploy on its next check. Install or reinstall after changing the template:
+  `install-agent com.webdevmario.word-quest`.
+- `tailscale serve --bg http://127.0.0.1:5530` (443) and `--https=8453 --set-path=/word-quest` add HTTPS. Logs: `~/Library/Logs/word-quest/serve.log`.
+
 ## Architecture
 
 - `src/game/` is pure TypeScript with no React. Put rules, scoring and generation here and test them with a seeded RNG (`seededRng`). Every function that uses randomness takes an `rng` argument.
