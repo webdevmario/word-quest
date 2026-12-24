@@ -27,6 +27,8 @@ export interface WordCelebration {
   /** Where the score flies from (usually the word's center). */
   from: Point;
   chips: string[];
+  /** A small label instead of the full banner, so the board stays visible. */
+  compact: boolean;
 }
 
 /** A short game message: a hint, a warning, or what just happened. */
@@ -131,6 +133,11 @@ export interface CelebrateInput {
   /** The board's rect; the banner centers on it. */
   board: DOMRect;
   chips?: string[];
+  /**
+   * Show a small label centered on this rect instead of the big banner over
+   * the board. Word Worm uses it so kids can watch the tiles fall.
+   */
+  compactAt?: DOMRect;
 }
 
 let wordTimer: ReturnType<typeof setTimeout> | undefined;
@@ -160,16 +167,17 @@ export function celebrate(input: CelebrateInput) {
           )
         )
       : centerOf(input.board);
-  const center = centerOf(input.board);
+  const center = centerOf(input.compactAt ?? input.board);
 
   if (big) {
     setTimeout(
       () =>
-        burst(center.x, center.y, tier === 'legendary' ? 140 : 70, [
-          input.color,
-          ...GOLD,
-          ...JEWELS,
-        ]),
+        burst(
+          centerOf(input.board).x,
+          centerOf(input.board).y,
+          tier === 'legendary' ? 140 : 70,
+          [input.color, ...GOLD, ...JEWELS]
+        ),
       tiles.length * 40
     );
   }
@@ -184,6 +192,7 @@ export function celebrate(input: CelebrateInput) {
     center,
     from,
     chips: input.chips ?? [],
+    compact: !!input.compactAt,
   };
   set({ word: celebration });
   wordTimer = setTimeout(

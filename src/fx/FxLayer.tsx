@@ -36,6 +36,52 @@ function Rays({ size, color }: { size: number; color: string }) {
   );
 }
 
+/** A small "Great! +24" label that pops over the word bar. */
+function CompactBanner({ c }: { c: WordCelebration }) {
+  return (
+    <motion.div
+      className="pointer-events-none fixed z-40"
+      style={{ left: c.center.x, top: c.center.y }}
+      exit={{ opacity: 0, y: -24, transition: { duration: 0.25 } }}
+    >
+      <div className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5">
+        <motion.div
+          className="paper flex items-baseline gap-3 rounded-full px-5 py-2 whitespace-nowrap"
+          initial={{ scale: 0.6, y: 12, opacity: 0 }}
+          animate={{
+            scale: Math.max(0.95, TIER_SCALE[c.tier]),
+            y: 0,
+            opacity: 1,
+          }}
+          transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+        >
+          <span className="font-display text-2xl font-semibold">
+            {TIER_LABELS[c.tier]}
+          </span>
+          <span className="text-2xl font-extrabold text-emerald tabular-nums">
+            +{c.points.toLocaleString()}
+          </span>
+        </motion.div>
+        {c.chips.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {c.chips.map((chip, i) => (
+              <motion.span
+                key={`${chip}-${i}`}
+                className="rounded-full bg-gilt-300 px-3 py-0.5 text-sm font-bold whitespace-nowrap text-ink shadow"
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+              >
+                {chip}
+              </motion.span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
 function WordBanner({ c }: { c: WordCelebration }) {
   const big = c.tier !== 'nice' && c.tier !== 'great';
   const letters = [...c.word];
@@ -114,7 +160,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
           <div className="mt-1 flex flex-wrap justify-center gap-1.5">
             {c.chips.map((chip, i) => (
               <motion.span
-                key={chip}
+                key={`${chip}-${i}`}
                 className="rounded-full bg-gilt-300 px-3 py-0.5 text-sm font-bold whitespace-nowrap text-ink shadow"
                 initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -159,7 +205,12 @@ export function FxLayer() {
   return (
     <>
       <AnimatePresence>
-        {word && <WordBanner key={word.id} c={word} />}
+        {word &&
+          (word.compact ? (
+            <CompactBanner key={word.id} c={word} />
+          ) : (
+            <WordBanner key={word.id} c={word} />
+          ))}
       </AnimatePresence>
 
       {flyers.map((f) => (

@@ -1,17 +1,33 @@
 import clsx from 'clsx';
+import { BookOpen } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
 
+import { useNav } from '@/app/nav';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { localMeaning } from '@/dictionary/lookup';
 import { rain } from '@/fx/confetti';
 import { sound } from '@/fx/sound';
 import type { Badge } from '@/game/progression';
+import { useAppData } from '@/store/appStore';
+
+/** A word made during one Word Worm game. */
+export interface WormWord {
+  word: string;
+  points: number;
+  /** First time this word went into the Word Book. */
+  isNew: boolean;
+  isBonus: boolean;
+}
+
+/** How many words the recap shows with their meanings. */
+const RECAP_SIZE = 5;
 
 export interface WormResultsData {
   reason: 'fire' | 'finished';
   score: number;
-  words: string[];
+  words: WormWord[];
   bestWord: { word: string; points: number } | null;
   chapter: number;
   badges: Badge[];
@@ -34,7 +50,12 @@ export function WormResults({
   }, [data]);
 
   const longest =
-    data?.words.reduce((a, w) => (w.length > a.length ? w : a), '') ?? '';
+    data?.words.reduce((a, w) => (w.word.length > a.length ? w.word : a), '') ??
+    '';
+  // Meanings wait for the end of the game, so play stays quick.
+  const recap = [...(data?.words ?? [])]
+    .sort((a, b) => b.points - a.points || b.word.length - a.word.length)
+    .slice(0, RECAP_SIZE);
 
   return (
     <Modal
@@ -87,11 +108,29 @@ export function WormResults({
               <dd className="text-xl font-bold">{data.chapter}</dd>
             </div>
           </dl>
-          {data.bestWord && (
-            <p className="mt-3">
-              Best word: <b>{data.bestWord.word}</b> for {data.bestWord.points}{' '}
-              points
-            </p>
+          {recap.length > 0 && (
+            <section className="mt-5 text-left">
+              <h3 className="font-display text-lg font-semibold">
+                Your best words
+              </h3>
+              <ul className="mt-2 flex flex-col gap-2">
+                {recap.map((w, i) => (
+                  <motion.li
+                    key={`${w.word}-${i}`}
+                    initial={{ y: 12, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3 + i * 0.08 }}
+                  >
+                    <RecapWord item={w} />
+                  </motion.li>
+                ))}
+              </ul>
+              <p className="mt-2 text-center text-sm text-ink-soft">
+                {data.words.length === 1
+                  ? 'Your word is in your Word Book.'
+                  : `All ${data.words.length} words are in your Word Book.`}
+              </p>
+            </section>
           )}
           {data.badges.length > 0 && (
             <p className="mt-3 rounded-2xl bg-parchment-300/40 px-3 py-2">
@@ -117,5 +156,44 @@ export function WormResults({
         </>
       )}
     </Modal>
+  );
+}
+
+/** One recap row: the word, its points and a kid-friendly meaning. */
+function RecapWord({ item }: { item: WormWord }) {
+  const { openCard } = useNav();
+  const custom = useAppData((d) => d.custom.definitions);
+  const meaning = localMeaning(item.word, custom);
+  return (
+    <button
+      type="button"
+      onClick={() => openCard(item.word)}
+      className="flex w-full items-start gap-3 rounded-2xl bg-white/60 px-3 py-2 text-left hover:bg-white/80"
+    >
+      <BookOpen className="mt-1 size-5 shrink-0 text-gilt-700" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="font-display text-lg font-semibold">
+            {item.word.charAt(0) + item.word.slice(1).toLowerCase()}
+          </span>
+          {item.isBonus && (
+            <span className="rounded-full bg-gilt-300 px-2 text-xs font-bold text-ink">
+              Bonus word
+            </span>
+          )}
+          {item.isNew && (
+            <span className="rounded-full bg-emerald px-2 text-xs font-bold text-white">
+              New
+            </span>
+          )}
+        </span>
+        <span className="line-clamp-2 block text-sm text-ink-soft">
+          {meaning ? meaning.definition : 'Tap to see what it means.'}
+        </span>
+      </span>
+      <span className="shrink-0 font-bold text-emerald tabular-nums">
+        +{item.points.toLocaleString()}
+      </span>
+    </button>
   );
 }

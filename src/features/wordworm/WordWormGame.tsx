@@ -17,12 +17,13 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { speak } from '@/dictionary/speech';
 import { useDictionary } from '@/dictionary/useDictionary';
-import { WordToast } from '@/features/learn/WordToast';
-import type { ToastWord } from '@/features/learn/WordToast';
 import { HexBoard } from '@/features/wordworm/HexBoard';
 import { TileGuide } from '@/features/wordworm/TileGuide';
 import { WormResults } from '@/features/wordworm/WormResults';
-import type { WormResultsData } from '@/features/wordworm/WormResults';
+import type {
+  WormResultsData,
+  WormWord,
+} from '@/features/wordworm/WormResults';
 import { rain } from '@/fx/confetti';
 import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
 import { buzz } from '@/fx/haptics';
@@ -85,7 +86,7 @@ export function WordWormGame() {
   const [board, setBoard] = useState<Board>(() => freshBoard(bonus));
   const [path, setPath] = useState<Pos[]>([]);
   const [score, setScore] = useState(0);
-  const [words, setWords] = useState<string[]>([]);
+  const [words, setWords] = useState<WormWord[]>([]);
   const [best, setBest] = useState<{ word: string; points: number } | null>(
     null
   );
@@ -95,7 +96,6 @@ export function WordWormGame() {
   const [hints, setHints] = useState(HINTS);
   const [hintIds, setHintIds] = useState<Set<number>>(new Set());
   const [shake, setShake] = useState(false);
-  const [toast, setToast] = useState<ToastWord | null>(null);
   const [chapterBanner, setChapterBanner] = useState<number | null>(null);
   const [results, setResults] = useState<WormResultsData | null>(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -172,6 +172,9 @@ export function WordWormGame() {
     const boardRect = document
       .querySelector('[aria-label="Word Worm letter tiles"]')
       ?.getBoundingClientRect();
+    const trayRect = document
+      .querySelector('[data-word-tray]')
+      ?.getBoundingClientRect();
 
     const used = path.map((p) => tileAt(board, p)).filter((t) => !!t);
     const gems = used.filter((t) => t.gem);
@@ -201,11 +204,6 @@ export function WordWormGame() {
     setPath([]);
     setHintIds(new Set());
     setScore(newScore);
-    const nextWords = [word, ...words];
-    const nextBest = !best || points > best.points ? { word, points } : best;
-    setWords(nextWords);
-    setBest(nextBest);
-
     const rewards = recordWormWord(profile.id, {
       word,
       points,
@@ -214,6 +212,14 @@ export function WordWormGame() {
       bonusWord: isBonus,
     });
     earnedBadges.current.push(...rewards.badges);
+
+    const nextWords = [
+      { word, points, isNew: rewards.newWord, isBonus },
+      ...words,
+    ];
+    const nextBest = !best || points > best.points ? { word, points } : best;
+    setWords(nextWords);
+    setBest(nextBest);
 
     const chips = [
       isBonus ? `Bonus word ×${SCORING.bonusWordMultiplier}` : null,
@@ -230,6 +236,7 @@ export function WordWormGame() {
       tiles,
       board: boardRect ?? new DOMRect(innerWidth / 2, innerHeight / 2, 0, 0),
       chips,
+      compactAt: trayRect,
     });
     if (result.gemSpawned || isBonus) {
       setTimeout(() => sound.shimmer(), 500);
@@ -237,7 +244,6 @@ export function WordWormGame() {
     if (speakWords) {
       setTimeout(() => speak(word.toLowerCase()), 500);
     }
-    setToast({ id: words.length + 1, word, isNew: rewards.newWord });
     announce(rewards);
 
     if (result.fireSpawned) {
@@ -371,7 +377,6 @@ export function WordWormGame() {
     setShuffles(SHUFFLES);
     setHints(HINTS);
     setResults(null);
-    setToast(null);
     setShowClue(false);
     earnedBadges.current = [];
   };
@@ -521,6 +526,7 @@ export function WordWormGame() {
         <aside className="flex w-full max-w-[480px] flex-col gap-3 lg:w-80">
           {/* The word being built. */}
           <div
+            data-word-tray
             className={clsx(
               'paper flex min-h-20 items-center gap-3 rounded-[22px] px-4 py-3 transition-shadow',
               valid &&
@@ -534,24 +540,23 @@ export function WordWormGame() {
                 long ? 'gap-0.5 sm:gap-1' : 'gap-1'
               )}
             >
-              <AnimatePresence initial={false}>
-                {tokens.map((letter, i) => (
-                  <motion.span
-                    key={`${i}-${letter}`}
-                    className={clsx(
-                      'tile',
-                      long
-                        ? 'size-6 text-sm sm:size-8 sm:text-lg'
-                        : 'size-8 text-lg'
-                    )}
-                    initial={{ scale: 0, y: 10 }}
-                    animate={{ scale: 1, y: 0 }}
-                    exit={{ scale: 0 }}
-                  >
-                    {letter === 'QU' ? 'Qu' : letter}
-                  </motion.span>
-                ))}
-              </AnimatePresence>
+              {/* No exit animation: on submit the word clears at once, so
+                  the bar never jumps while letters shrink away. */}
+              {tokens.map((letter, i) => (
+                <motion.span
+                  key={`${i}-${letter}`}
+                  className={clsx(
+                    'tile',
+                    long
+                      ? 'size-6 text-sm sm:size-8 sm:text-lg'
+                      : 'size-8 text-lg'
+                  )}
+                  initial={{ scale: 0, y: 10 }}
+                  animate={{ scale: 1, y: 0 }}
+                >
+                  {letter === 'QU' ? 'Qu' : letter}
+                </motion.span>
+              ))}
               {!tokens.length && (
                 <span className="text-ink-soft">
                   Tap or drag across touching letters
@@ -637,8 +642,8 @@ export function WordWormGame() {
               </h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {words.slice(0, 16).map((w, i) => (
-                  <li key={`${w}-${i}`}>
-                    <WordChip word={w} />
+                  <li key={`${w.word}-${i}`}>
+                    <WordChip word={w.word} />
                   </li>
                 ))}
               </ul>
@@ -665,8 +670,6 @@ export function WordWormGame() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      <WordToast item={toast} onDone={() => setToast(null)} />
 
       <TileGuide open={showGuide} onClose={() => setShowGuide(false)} />
 
