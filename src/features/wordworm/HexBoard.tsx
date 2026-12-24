@@ -1,17 +1,17 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
-import { GEM_COLORS } from '@/game/appearance';
-import { letterValue } from '@/game/scoring';
-import type { Board, Pos } from '@/game/wordworm/board';
-import { dropPlan } from '@/game/wordworm/dropPlan';
-import type { TileMove } from '@/game/wordworm/dropPlan';
+import { GEM_COLORS } from "@/game/appearance";
+import { letterValue } from "@/game/scoring";
+import type { Board, Pos } from "@/game/wordworm/board";
+import { dropPlan } from "@/game/wordworm/dropPlan";
+import type { TileMove } from "@/game/wordworm/dropPlan";
 
-import type { Transition } from 'motion/react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { Transition } from "motion/react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 const SETTLE: Transition = {
-  type: 'spring',
+  type: "spring",
   stiffness: 420,
   damping: 32,
 };
@@ -24,13 +24,13 @@ const FALL_DELAY = 0.1;
  * A fall that speeds up like gravity, then lands with a small bounce. Longer
  * drops take a little longer, and columns start one after another in a wave.
  */
-function fallTransition(move: Extract<TileMove, { kind: 'fall' }>): Transition {
+function fallTransition(move: Extract<TileMove, { kind: "fall" }>): Transition {
   return {
     y: {
       duration: 0.2 + 0.09 * Math.sqrt(move.rows),
       delay: FALL_DELAY + move.col * 0.02,
       times: [0, 0.72, 0.86, 1],
-      ease: ['easeIn', 'easeOut', 'easeIn'],
+      ease: ["easeIn", "easeOut", "easeIn"],
     },
     default: SETTLE,
   };
@@ -56,9 +56,7 @@ function useWidth() {
     if (!el) {
       return;
     }
-    const ro = new ResizeObserver(([entry]) =>
-      setWidth(entry?.contentRect.width ?? 0)
-    );
+    const ro = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -92,9 +90,7 @@ export function HexBoard({
   const selected = new Map(path.map((p, i) => [`${p.c}-${p.r}`, i] as const));
 
   const posFromPoint = (x: number, y: number): Pos | null => {
-    const el = document
-      .elementFromPoint(x, y)
-      ?.closest<HTMLElement>('[data-pos]');
+    const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-pos]");
     if (!el) {
       return null;
     }
@@ -105,7 +101,7 @@ export function HexBoard({
     if (Math.hypot(dx, dy) > r.width * 0.42) {
       return null;
     }
-    const [c, row] = (el.dataset.pos ?? '').split('-').map(Number);
+    const [c, row] = (el.dataset.pos ?? "").split("-").map(Number);
     return { c: c as number, r: row as number };
   };
 
@@ -117,7 +113,7 @@ export function HexBoard({
         // New tiles fall in from above, so hide anything over the top edge.
         style={{
           height: t * (board.rows + 0.5),
-          clipPath: 'inset(-6px -40px -40px -40px)',
+          clipPath: "inset(-6px -40px -40px -40px)",
         }}
         animate={shake ? { x: [0, -8, 8, -5, 0] } : { x: 0 }}
         transition={{ duration: 0.35 }}
@@ -132,7 +128,7 @@ export function HexBoard({
           }
         }}
         onPointerMove={(e) => {
-          if (e.buttons === 0 && e.pointerType === 'mouse') {
+          if (e.buttons === 0 && e.pointerType === "mouse") {
             return;
           }
           const pos = posFromPoint(e.clientX, e.clientY);
@@ -152,10 +148,10 @@ export function HexBoard({
                 const x = c * t;
                 const y = (r + (c % 2 ? 0.5 : 0)) * t;
                 const order = selected.get(`${c}-${r}`);
-                const label = tile.letter === 'QU' ? 'Qu' : tile.letter;
+                const label = tile.letter === "QU" ? "Qu" : tile.letter;
                 const move = plan.get(tile.id);
                 const motionProps =
-                  move?.kind === 'fall'
+                  move?.kind === "fall"
                     ? {
                         initial: { x, y: y - move.rows * t },
                         animate: {
@@ -166,7 +162,7 @@ export function HexBoard({
                         },
                         transition: fallTransition(move),
                       }
-                    : move?.kind === 'appear'
+                    : move?.kind === "appear"
                       ? {
                           initial: { x, y, scale: 0.3, opacity: 0 },
                           animate: { x, y, scale: 1, opacity: 1 },
@@ -186,7 +182,7 @@ export function HexBoard({
                     data-pos={`${c}-${r}`}
                     data-tile-id={tile.id}
                     role="gridcell"
-                    aria-label={`${label}${tile.fire ? ', on fire' : ''}${tile.gem ? `, ${tile.gem} gem` : ''}${order !== undefined ? ', selected' : ''}`}
+                    aria-label={`${label}${tile.fire ? ", on fire" : ""}${tile.gem ? `, ${tile.gem} gem` : ""}${order !== undefined ? ", selected" : ""}`}
                     className="absolute"
                     style={{ width: t - gap, height: t - gap, left: 0, top: 0 }}
                     {...motionProps}
@@ -196,23 +192,20 @@ export function HexBoard({
                       transition: {
                         duration: POP_SECONDS,
                         times: [0, 0.35, 1],
-                        ease: 'easeOut',
+                        ease: "easeOut",
                       },
                     }}
                   >
                     {/* Position lives on the wrapper; effects live on the tile. */}
                     <div
                       className="tile size-full"
-                      data-selected={order !== undefined ? 'true' : undefined}
+                      data-selected={order !== undefined ? "true" : undefined}
                       data-gem={tile.gem ?? undefined}
-                      data-fire={tile.fire ? 'true' : undefined}
-                      data-hint={hintIds.has(tile.id) ? 'true' : undefined}
+                      data-fire={tile.fire ? "true" : undefined}
+                      data-hint={hintIds.has(tile.id) ? "true" : undefined}
                       style={{
-                        fontSize:
-                          (t - gap) * (tile.letter.length > 1 ? 0.46 : 0.58),
-                        ['--gem' as string]: tile.gem
-                          ? GEM_COLORS[tile.gem]
-                          : undefined,
+                        fontSize: (t - gap) * (tile.letter.length > 1 ? 0.46 : 0.58),
+                        ["--gem" as string]: tile.gem ? GEM_COLORS[tile.gem] : undefined,
                       }}
                     >
                       {label}
@@ -226,7 +219,7 @@ export function HexBoard({
                     </div>
                   </motion.div>
                 );
-              })
+              }),
             )}
           </AnimatePresence>
         )}

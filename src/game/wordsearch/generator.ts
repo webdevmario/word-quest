@@ -1,9 +1,9 @@
-import { DIFFICULTIES, DIRECTIONS } from '@/game/difficulty';
-import type { Direction } from '@/game/difficulty';
-import { pick, shuffle } from '@/game/random';
-import type { Rng } from '@/game/random';
-import { SCORING, wordSearchValue } from '@/game/scoring';
-import type { DifficultyKey } from '@/game/types';
+import { DIFFICULTIES, DIRECTIONS } from "@/game/difficulty";
+import type { Direction } from "@/game/difficulty";
+import { pick, shuffle } from "@/game/random";
+import type { Rng } from "@/game/random";
+import { SCORING, wordSearchValue } from "@/game/scoring";
+import type { DifficultyKey } from "@/game/types";
 
 export type Cell = readonly [row: number, col: number];
 
@@ -25,7 +25,7 @@ export interface Puzzle {
 }
 
 /** Letters weighted roughly like English text, for filler. */
-const FILLER = 'EEEEEEAAAARRRIIIOOOTTTNNNSSSLLCCUUDDPPMMHHGBFYWKV';
+const FILLER = "EEEEEEAAAARRRIIIOOOTTTNNNSSSLLCCUUDDPPMMHHGBFYWKV";
 
 /** Words that contain each other (CAKE / PANCAKE) would be confusing together. */
 const overlaps = (a: string, b: string) => a.includes(b) || b.includes(a);
@@ -34,8 +34,8 @@ function tryPlace(
   grid: (string | null)[][],
   text: string,
   directions: Direction[],
-  rng: Rng
-): Omit<PlacedWord, 'value' | 'golden'> | null {
+  rng: Rng,
+): Omit<PlacedWord, "value" | "golden"> | null {
   const n = grid.length;
   const len = text.length;
   const options: {
@@ -77,8 +77,7 @@ function tryPlace(
     return null;
   }
   const crossing = options.filter((o) => o.crossing);
-  const o =
-    crossing.length && rng() < 0.35 ? pick(rng, crossing) : pick(rng, options);
+  const o = crossing.length && rng() < 0.35 ? pick(rng, crossing) : pick(rng, options);
   const cells: Cell[] = [];
   for (let i = 0; i < len; i++) {
     const r = o.r + o.dr * i;
@@ -92,14 +91,10 @@ function tryPlace(
 function attempt(pool: string[], difficulty: DifficultyKey, rng: Rng) {
   const d = DIFFICULTIES[difficulty].search;
   const n = d.size;
-  const grid: (string | null)[][] = Array.from({ length: n }, () =>
-    Array<string | null>(n).fill(null)
-  );
+  const grid: (string | null)[][] = Array.from({ length: n }, () => Array<string | null>(n).fill(null));
   const candidates = shuffle(
     rng,
-    pool.filter(
-      (w) => w.length >= d.minLen && w.length <= Math.min(d.maxLen, n)
-    )
+    pool.filter((w) => w.length >= d.minLen && w.length <= Math.min(d.maxLen, n)),
   );
 
   // Pick the target set first so the mix of lengths stays random...
@@ -114,13 +109,11 @@ function attempt(pool: string[], difficulty: DifficultyKey, rng: Rng) {
   }
   // ...then place longest first, swapping in spares when one won't fit.
   chosen.sort((a, b) => b.length - a.length);
-  const placed: Omit<PlacedWord, 'value' | 'golden'>[] = [];
+  const placed: Omit<PlacedWord, "value" | "golden">[] = [];
   for (const word of chosen) {
     let spot = tryPlace(grid, word, d.directions, rng);
     while (!spot && spare.length) {
-      const i = spare.findIndex(
-        (x) => !placed.some((p) => overlaps(p.text, x)) && !chosen.includes(x)
-      );
+      const i = spare.findIndex((x) => !placed.some((p) => overlaps(p.text, x)) && !chosen.includes(x));
       if (i < 0) {
         break;
       }
@@ -138,12 +131,10 @@ export function generatePuzzle(
   pool: string[],
   difficulty: DifficultyKey,
   themeId: string,
-  rng: Rng = Math.random
+  rng: Rng = Math.random,
 ): Puzzle {
   const { mult, search } = DIFFICULTIES[difficulty];
-  const cleanPool = [...new Set(pool.map((w) => w.toUpperCase()))].filter((w) =>
-    /^[A-Z]+$/.test(w)
-  );
+  const cleanPool = [...new Set(pool.map((w) => w.toUpperCase()))].filter((w) => /^[A-Z]+$/.test(w));
 
   let best = attempt(cleanPool, difficulty, rng);
   for (let i = 0; i < 7 && best.placed.length < search.count; i++) {
@@ -154,15 +145,11 @@ export function generatePuzzle(
   }
 
   // Expert mixes in letters from the hidden words to create near-miss decoys.
-  const wordLetters = best.placed.map((p) => p.text).join('') || FILLER;
+  const wordLetters = best.placed.map((p) => p.text).join("") || FILLER;
   const grid = best.grid.map((row) =>
     row.map(
-      (ch) =>
-        ch ??
-        (search.decoys && rng() < 0.55
-          ? pick(rng, [...wordLetters])
-          : pick(rng, [...FILLER]))
-    )
+      (ch) => ch ?? (search.decoys && rng() < 0.55 ? pick(rng, [...wordLetters]) : pick(rng, [...FILLER])),
+    ),
   );
 
   const words: PlacedWord[] = best.placed.map((p) => ({
@@ -181,8 +168,6 @@ export function generatePuzzle(
 }
 
 /** Backwards = reads right-to-left or bottom-to-top. */
-export const isBackwards = ([dr, dc]: readonly [number, number]) =>
-  dc < 0 || (dc === 0 && dr < 0);
+export const isBackwards = ([dr, dc]: readonly [number, number]) => dc < 0 || (dc === 0 && dr < 0);
 
-export const isDiagonal = ([dr, dc]: readonly [number, number]) =>
-  dr !== 0 && dc !== 0;
+export const isDiagonal = ([dr, dc]: readonly [number, number]) => dr !== 0 && dc !== 0;

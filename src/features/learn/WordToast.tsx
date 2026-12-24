@@ -1,10 +1,10 @@
-import { BookOpen } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect } from 'react';
+import { BookOpen } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect } from "react";
 
-import { useNav } from '@/app/nav';
-import { localMeaning } from '@/dictionary/lookup';
-import { useAppData } from '@/store/appStore';
+import { useNav } from "@/app/nav";
+import { localMeaning } from "@/dictionary/lookup";
+import { useAppData } from "@/store/appStore";
 
 export interface ToastWord {
   id: number;
@@ -16,13 +16,7 @@ export interface ToastWord {
  * Slides up after a word is found with its meaning, so every find is also a
  * tiny lesson. Tapping it opens the full word card.
  */
-export function WordToast({
-  item,
-  onDone,
-}: {
-  item: ToastWord | null;
-  onDone: () => void;
-}) {
+export function WordToast({ item, onDone }: { item: ToastWord | null; onDone: () => void }) {
   const { openCard } = useNav();
   const custom = useAppData((d) => d.custom.definitions);
   const meaning = item ? localMeaning(item.word, custom) : null;
@@ -51,7 +45,7 @@ export function WordToast({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 60, opacity: 0 }}
             transition={{
-              type: 'spring',
+              type: "spring",
               stiffness: 320,
               damping: 26,
               delay: 0.5,
@@ -70,7 +64,7 @@ export function WordToast({
                 )}
               </span>
               <span className="line-clamp-2 block text-sm text-ink-soft">
-                {meaning ? meaning.definition : 'Tap to see what it means.'}
+                {meaning ? meaning.definition : "Tap to see what it means."}
               </span>
             </span>
           </motion.button>

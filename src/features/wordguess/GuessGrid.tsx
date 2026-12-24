@@ -1,12 +1,12 @@
-import clsx from 'clsx';
-import { motion } from 'motion/react';
+import clsx from "clsx";
+import { motion } from "motion/react";
 
-import type { LetterState } from '@/game/wordguess/guess';
+import type { LetterState } from "@/game/wordguess/guess";
 
 export const STATE_COLORS: Record<LetterState, string> = {
-  correct: '#2eb872',
-  present: '#e8a12a',
-  absent: '#5e4a3a',
+  correct: "#2eb872",
+  present: "#e8a12a",
+  absent: "#5e4a3a",
 };
 
 interface Row {
@@ -33,7 +33,7 @@ function GuessTile({
     <div style={{ ...face, perspective: 500 }} className="relative">
       <motion.div
         className="relative size-full"
-        style={{ transformStyle: 'preserve-3d' }}
+        style={{ transformStyle: "preserve-3d" }}
         initial={false}
         animate={{
           rotateX: state ? 180 : 0,
@@ -42,14 +42,14 @@ function GuessTile({
         transition={
           state
             ? flip
-              ? { rotateX: { delay, duration: 0.55, ease: 'easeInOut' } }
+              ? { rotateX: { delay, duration: 0.55, ease: "easeInOut" } }
               : { duration: 0 }
             : { duration: 0.12 }
         }
       >
         <span
-          className={clsx('tile absolute inset-0', !letter && 'opacity-35')}
-          style={{ backfaceVisibility: 'hidden' }}
+          className={clsx("tile absolute inset-0", !letter && "opacity-35")}
+          style={{ backfaceVisibility: "hidden" }}
         >
           {letter}
         </span>
@@ -57,9 +57,9 @@ function GuessTile({
           className="tile absolute inset-0"
           data-found=""
           style={{
-            backfaceVisibility: 'hidden',
-            transform: 'rotateX(180deg)',
-            ['--found' as string]: state ? STATE_COLORS[state] : undefined,
+            backfaceVisibility: "hidden",
+            transform: "rotateX(180deg)",
+            ["--found" as string]: state ? STATE_COLORS[state] : undefined,
           }}
           aria-hidden={!state}
         >
@@ -89,14 +89,10 @@ export function GuessGrid({
   size: number;
 }) {
   return (
-    <div
-      className="flex flex-col gap-1.5"
-      role="grid"
-      aria-label="Your guesses"
-    >
+    <div className="flex flex-col gap-1.5" role="grid" aria-label="Your guesses">
       {Array.from({ length: maxGuesses }, (_, r) => {
         const row = rows[r];
-        const word = row?.word ?? '';
+        const word = row?.word ?? "";
         return (
           <motion.div
             key={r}
@@ -106,8 +102,8 @@ export function GuessGrid({
             transition={{ duration: 0.4 }}
             aria-label={
               row?.states
-                ? `${word}: ${row.states.map((s, i) => `${word[i]} ${s === 'correct' ? 'right spot' : s === 'present' ? 'wrong spot' : 'not in word'}`).join(', ')}`
-                : word || 'empty row'
+                ? `${word}: ${row.states.map((s, i) => `${word[i]} ${s === "correct" ? "right spot" : s === "present" ? "wrong spot" : "not in word"}`).join(", ")}`
+                : word || "empty row"
             }
           >
             {Array.from({ length }, (_, i) => (
@@ -118,7 +114,7 @@ export function GuessGrid({
                 transition={{ delay: 0.1 * i, duration: 0.45 }}
               >
                 <GuessTile
-                  letter={word[i] ?? ''}
+                  letter={word[i] ?? ""}
                   state={row?.states?.[i] ?? null}
                   flip={revealRow === r}
                   delay={i * 0.28}

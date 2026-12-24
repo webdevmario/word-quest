@@ -1,14 +1,14 @@
-import { motion } from 'motion/react';
-import { useEffect } from 'react';
+import { motion } from "motion/react";
+import { useEffect } from "react";
 
-import { formatTime } from '@/components/GameHud';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { rain } from '@/fx/confetti';
-import { sound } from '@/fx/sound';
-import type { Badge, Title } from '@/game/progression';
-import type { Profile } from '@/game/types';
-import type { PuzzleBonuses } from '@/store/actions';
+import { formatTime } from "@/components/GameHud";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { rain } from "@/fx/confetti";
+import { sound } from "@/fx/sound";
+import type { Badge, Title } from "@/game/progression";
+import type { Profile } from "@/game/types";
+import type { PuzzleBonuses } from "@/store/actions";
 
 export interface ResultsData {
   seconds: number;
@@ -39,19 +39,15 @@ export function PuzzleResults({
 
   const rows: [string, number][] = data
     ? [
-        ['Words found', data.wordPoints],
-        ['Puzzle cleared', data.bonuses.clear],
-        ['Speed bonus', data.bonuses.speed],
-        ['No-hint bonus', data.bonuses.noHint],
+        ["Words found", data.wordPoints],
+        ["Puzzle cleared", data.bonuses.clear],
+        ["Speed bonus", data.bonuses.speed],
+        ["No-hint bonus", data.bonuses.noHint],
       ]
     : [];
 
   return (
-    <Modal
-      open={!!data}
-      title="Puzzle complete!"
-      className="mt-12 pt-16 text-center"
-    >
+    <Modal open={!!data} title="Puzzle complete!" className="mt-12 pt-16 text-center">
       {data && (
         <>
           <motion.div
@@ -65,11 +61,9 @@ export function PuzzleResults({
             🏆
           </motion.div>
           <p className="mt-1 text-ink-soft">
-            {profile.name} found all {data.wordCount} words in{' '}
+            {profile.name} found all {data.wordCount} words in{" "}
             <b className="text-ink">{formatTime(data.seconds)}</b>
-            {data.bonuses.record && (
-              <span className="font-bold text-ruby"> — a new record!</span>
-            )}
+            {data.bonuses.record && <span className="font-bold text-ruby"> — a new record!</span>}
           </p>
           <dl className="mt-4 text-left">
             {rows.map(([label, value], i) => (
@@ -81,16 +75,12 @@ export function PuzzleResults({
                 transition={{ delay: 0.4 + i * 0.12 }}
               >
                 <dt>{label}</dt>
-                <dd className="font-bold tabular-nums">
-                  +{value.toLocaleString()}
-                </dd>
+                <dd className="font-bold tabular-nums">+{value.toLocaleString()}</dd>
               </motion.div>
             ))}
             <div className="flex justify-between pt-3 font-display text-2xl font-semibold">
               <dt>Total</dt>
-              <dd className="tabular-nums">
-                {(data.wordPoints + data.bonuses.total).toLocaleString()}
-              </dd>
+              <dd className="tabular-nums">{(data.wordPoints + data.bonuses.total).toLocaleString()}</dd>
             </div>
           </dl>
           {data.newTitle && (
@@ -114,11 +104,7 @@ export function PuzzleResults({
             <Button className="flex-1 !px-3" onClick={onChangeGame}>
               Change game
             </Button>
-            <Button
-              variant="gilt"
-              className="flex-1 !px-3"
-              onClick={onPlayAgain}
-            >
+            <Button variant="gilt" className="flex-1 !px-3" onClick={onPlayAgain}>
               Play again
             </Button>
           </div>

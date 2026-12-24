@@ -1,5 +1,5 @@
-export type GameMode = 'search' | 'worm' | 'guess';
-export type DifficultyKey = 'easy' | 'medium' | 'hard' | 'expert';
+export type GameMode = "search" | "worm" | "guess";
+export type DifficultyKey = "easy" | "medium" | "hard" | "expert";
 
 export interface Theme {
   id: string;

@@ -36,10 +36,24 @@ npm run test:e2e   # Playwright smoke tests (starts the dev server)
 - PWA: `vite-plugin-pwa` in `vite.config.ts` precaches the build, fonts and `public/dict/*.txt`, so all modes play offline (service worker only in `npm run build`/`preview`). Updates wait until the home screen (`setSafeToReload` in `services/pwa.ts`). `app/useInstall.ts` decides whether to show "Add to home screen". Regenerate icons with `npm run icons:build`.
 - Word Search deliberately hides each word's point value; points only show when a word is found.
 
+## Code standards
+
+Rules: `~/Documents/claude/projects/code-standards/core.md`. `npm run format` writes the shared Prettier formatting (110
+characters). `npm run validate` runs types, lint (Oxlint, shared rules; ESLint is gone), formatting and tests before every commit,
+and GitHub runs it plus the build on every PR. The pre-commit hook lints and formats the staged files.
+
+- Say it when something fails: `SaveNotice` when the device refuses to save, `ErrorScreen` when a screen breaks or its code
+  doesn't download, and the word card tells "no meaning yet" apart from "couldn't look it up".
+
 ## Conventions
 
-- Strict TypeScript, no `any`. `@/` alias for imports. Import order is enforced by ESLint.
+- Strict TypeScript, no `any`. `@/` alias for imports.
 - Tailwind utilities for layout. Materials and animations (`.wood`, `.paper`, `.tile`, `.tray`) live in `src/styles/index.css`.
 - On Word Worm tiles, keep positioning on the outer `motion.div` and effects on the inner `.tile`. CSS animations on `.tile` set `transform` and would override Motion's positioning.
 - Copy is written for kids: short, warm, plain verbs, sentence case.
 - Tests sit next to source files (`*.test.ts`). The jsdom setup clears localStorage after each test.
+
+## Open work
+
+- (2026-12-24) Code standards: shared settings and messages when something fails (branch `claude/standards`). Dependency
+  upgrades come later.

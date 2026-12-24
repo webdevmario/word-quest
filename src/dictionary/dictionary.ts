@@ -64,24 +64,22 @@ export class WordDictionary {
   }
 }
 
-const splitLines = (text: string) => text.split('\n').filter(Boolean);
+const splitLines = (text: string) => text.split("\n").filter(Boolean);
 
 let loading: Promise<WordDictionary> | null = null;
 
 /** Loads the bundled word lists once (about 1.7 MB, cached by the browser). */
-export function loadDictionary(
-  fetcher: typeof fetch = fetch
-): Promise<WordDictionary> {
+export function loadDictionary(fetcher: typeof fetch = fetch): Promise<WordDictionary> {
   loading ??= (async () => {
     const base = import.meta.env.BASE_URL;
     const [words, common] = await Promise.all(
-      ['dict/words.txt', 'dict/common.txt'].map(async (file) => {
+      ["dict/words.txt", "dict/common.txt"].map(async (file) => {
         const res = await fetcher(base + file);
         if (!res.ok) {
           throw new Error(`Could not load ${file} (${res.status})`);
         }
         return splitLines(await res.text());
-      })
+      }),
     );
     return new WordDictionary(words ?? [], common ?? []);
   })().catch((err: unknown) => {

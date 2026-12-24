@@ -1,6 +1,6 @@
-import { KID_DEFINITIONS } from '@/dictionary/kidDefinitions';
-import type { PartOfSpeech } from '@/dictionary/kidDefinitions';
-import type { CustomDefinition } from '@/game/types';
+import { KID_DEFINITIONS } from "@/dictionary/kidDefinitions";
+import type { PartOfSpeech } from "@/dictionary/kidDefinitions";
+import type { CustomDefinition } from "@/game/types";
 
 export interface WordMeaning {
   word: string;
@@ -10,7 +10,7 @@ export interface WordMeaning {
   partOfSpeech: PartOfSpeech | null;
   definition: string;
   example: string | null;
-  source: 'kid' | 'parent' | 'online';
+  source: "kid" | "parent" | "online";
 }
 
 /** Possible dictionary forms of a word: cats→cat, boxes→box, ran stays ran. */
@@ -22,19 +22,19 @@ export function baseForms(word: string): string[] {
       forms.push(f);
     }
   };
-  if (w.endsWith('IES')) {
+  if (w.endsWith("IES")) {
     add(`${w.slice(0, -3)}Y`);
   }
-  if (w.endsWith('IED')) {
+  if (w.endsWith("IED")) {
     add(`${w.slice(0, -3)}Y`);
   }
-  if (w.endsWith('ES')) {
+  if (w.endsWith("ES")) {
     add(w.slice(0, -2));
   }
-  if (w.endsWith('S') && !w.endsWith('SS')) {
+  if (w.endsWith("S") && !w.endsWith("SS")) {
     add(w.slice(0, -1));
   }
-  for (const suffix of ['ING', 'ED', 'ER', 'EST']) {
+  for (const suffix of ["ING", "ED", "ER", "EST"]) {
     if (w.endsWith(suffix)) {
       const stem = w.slice(0, -suffix.length);
       add(stem);
@@ -45,17 +45,14 @@ export function baseForms(word: string): string[] {
       }
     }
   }
-  if (w.endsWith('LY')) {
+  if (w.endsWith("LY")) {
     add(w.slice(0, -2));
   }
   return forms;
 }
 
 /** Finds a meaning we already have: parent-written first, then kid-friendly. */
-export function localMeaning(
-  word: string,
-  custom: Record<string, CustomDefinition>
-): WordMeaning | null {
+export function localMeaning(word: string, custom: Record<string, CustomDefinition>): WordMeaning | null {
   const upper = word.toUpperCase();
   for (const form of baseForms(upper)) {
     const parent = custom[form];
@@ -67,7 +64,7 @@ export function localMeaning(
         partOfSpeech: null,
         definition: parent.definition,
         example: parent.example ?? null,
-        source: 'parent',
+        source: "parent",
       };
     }
     const kid = KID_DEFINITIONS[form];
@@ -79,7 +76,7 @@ export function localMeaning(
         partOfSpeech: kid.partOfSpeech,
         definition: kid.definition,
         example: kid.example,
-        source: 'kid',
+        source: "kid",
       };
     }
   }
@@ -100,47 +97,44 @@ const POS = new Set<PartOfSpeech>([
 
 /**
  * Asks the free online dictionary (dictionaryapi.dev) for words we have no
- * saved meaning for. Returns null when offline or the word isn't listed.
+ * saved meaning for. Returns null when the word isn't listed, and rejects when
+ * the dictionary can't be reached.
  */
 export async function onlineMeaning(
   word: string,
-  fetcher: typeof fetch = fetch
+  fetcher: typeof fetch = fetch,
 ): Promise<WordMeaning | null> {
   const upper = word.toUpperCase();
   for (const form of baseForms(upper).slice(0, 3)) {
-    try {
-      const res = await fetcher(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form.toLowerCase())}`
-      );
-      if (!res.ok) {
-        continue;
-      }
-      const entries = (await res.json()) as OnlineEntry[];
-      for (const entry of entries) {
-        for (const meaning of entry.meanings ?? []) {
-          // Short definitions read best for kids.
-          const def = [...(meaning.definitions ?? [])]
-            .filter((d) => d.definition)
-            .sort(
-              (a, b) =>
-                (a.definition?.length ?? 0) - (b.definition?.length ?? 0)
-            )[0];
-          if (def?.definition) {
-            const pos = meaning.partOfSpeech as PartOfSpeech;
-            return {
-              word: upper,
-              baseWord: form,
-              syllables: null,
-              partOfSpeech: POS.has(pos) ? pos : null,
-              definition: def.definition,
-              example: def.example ?? null,
-              source: 'online',
-            };
-          }
+    const res = await fetcher(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form.toLowerCase())}`,
+    );
+    if (res.status === 404) {
+      continue;
+    }
+    if (!res.ok) {
+      throw new Error(`The online dictionary answered ${res.status}`);
+    }
+    const entries = (await res.json()) as OnlineEntry[];
+    for (const entry of entries) {
+      for (const meaning of entry.meanings ?? []) {
+        // Short definitions read best for kids.
+        const def = [...(meaning.definitions ?? [])]
+          .filter((d) => d.definition)
+          .sort((a, b) => (a.definition?.length ?? 0) - (b.definition?.length ?? 0))[0];
+        if (def?.definition) {
+          const pos = meaning.partOfSpeech as PartOfSpeech;
+          return {
+            word: upper,
+            baseWord: form,
+            syllables: null,
+            partOfSpeech: POS.has(pos) ? pos : null,
+            definition: def.definition,
+            example: def.example ?? null,
+            source: "online",
+          };
         }
       }
-    } catch {
-      return null;
     }
   }
   return null;

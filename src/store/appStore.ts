@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import type { AppData } from '@/game/types';
-import { loadData, saveData } from '@/services/storage';
+import type { AppData } from "@/game/types";
+import { loadData, saveData } from "@/services/storage";
 
 type Listener = () => void;
 
@@ -10,6 +10,7 @@ type Listener = () => void;
  * it with useAppData(); every change goes through updateData().
  */
 let state: AppData = loadData();
+let saved = true;
 const listeners = new Set<Listener>();
 
 export const getData = () => state;
@@ -26,7 +27,7 @@ export function updateData<T>(change: (draft: AppData) => T): T {
   const draft = structuredClone(state);
   const result = change(draft);
   state = draft;
-  saveData(state);
+  saved = saveData(state);
   listeners.forEach((l) => l());
   return result;
 }
@@ -34,8 +35,12 @@ export function updateData<T>(change: (draft: AppData) => T): T {
 /** Re-reads storage. Used by tests. */
 export function resetStore(data: AppData = loadData()) {
   state = data;
+  saved = true;
   listeners.forEach((l) => l());
 }
+
+/** Whether the last change was saved on this device. */
+export const useIsSaved = () => useSyncExternalStore(subscribe, () => saved);
 
 export function useAppData<T>(selector: (data: AppData) => T): T {
   return useSyncExternalStore(subscribe, () => selector(state));

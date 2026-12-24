@@ -1,38 +1,28 @@
-import clsx from 'clsx';
-import {
-  Check,
-  CircleHelp,
-  Flag,
-  Lightbulb,
-  Shuffle,
-  Undo2,
-} from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import clsx from "clsx";
+import { Check, CircleHelp, Flag, Lightbulb, Shuffle, Undo2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useNav } from '@/app/nav';
-import { useCurrentProfile } from '@/app/useCurrentProfile';
-import { GameHud } from '@/components/GameHud';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { speak } from '@/dictionary/speech';
-import { useDictionary } from '@/dictionary/useDictionary';
-import { HexBoard } from '@/features/wordworm/HexBoard';
-import { TileGuide } from '@/features/wordworm/TileGuide';
-import { WormResults } from '@/features/wordworm/WormResults';
-import type {
-  WormResultsData,
-  WormWord,
-} from '@/features/wordworm/WormResults';
-import { rain } from '@/fx/confetti';
-import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
-import { buzz } from '@/fx/haptics';
-import { sound } from '@/fx/sound';
-import { GEM_COLORS } from '@/game/appearance';
-import { DIFFICULTIES } from '@/game/difficulty';
-import type { Badge } from '@/game/progression';
-import { pick } from '@/game/random';
-import { celebrationTier, SCORING } from '@/game/scoring';
+import { useNav } from "@/app/nav";
+import { useCurrentProfile } from "@/app/useCurrentProfile";
+import { GameHud } from "@/components/GameHud";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { speak } from "@/dictionary/speech";
+import { useDictionary } from "@/dictionary/useDictionary";
+import { HexBoard } from "@/features/wordworm/HexBoard";
+import { TileGuide } from "@/features/wordworm/TileGuide";
+import { WormResults } from "@/features/wordworm/WormResults";
+import type { WormResultsData, WormWord } from "@/features/wordworm/WormResults";
+import { rain } from "@/fx/confetti";
+import { celebrate, queueBadges, say, titleReveal } from "@/fx/fxBus";
+import { buzz } from "@/fx/haptics";
+import { sound } from "@/fx/sound";
+import { GEM_COLORS } from "@/game/appearance";
+import { DIFFICULTIES } from "@/game/difficulty";
+import type { Badge } from "@/game/progression";
+import { pick } from "@/game/random";
+import { celebrationTier, SCORING } from "@/game/scoring";
 import {
   createBoard,
   GEM_MULTIPLIER,
@@ -45,20 +35,19 @@ import {
   submitPath,
   tileAt,
   toggleInPath,
-} from '@/game/wordworm/board';
-import type { Board, Pos } from '@/game/wordworm/board';
-import { pickBonusWord } from '@/game/wordworm/bonus';
-import type { BonusWord } from '@/game/wordworm/bonus';
-import { fireLevel, fireRules } from '@/game/wordworm/rules';
-import { findWords, pickHint } from '@/game/wordworm/solver';
-import { addPoints, finishWormGame, recordWormWord } from '@/store/actions';
-import type { Rewards } from '@/store/actions';
-import { useAppData } from '@/store/appStore';
+} from "@/game/wordworm/board";
+import type { Board, Pos } from "@/game/wordworm/board";
+import { pickBonusWord } from "@/game/wordworm/bonus";
+import type { BonusWord } from "@/game/wordworm/bonus";
+import { fireLevel, fireRules } from "@/game/wordworm/rules";
+import { findWords, pickHint } from "@/game/wordworm/solver";
+import { addPoints, finishWormGame, recordWormWord } from "@/store/actions";
+import type { Rewards } from "@/store/actions";
+import { useAppData } from "@/store/appStore";
 
 const SHUFFLES = 3;
 const HINTS = 3;
-const chapterGoal = (chapter: number, mult: number) =>
-  Math.round(300 * chapter * mult);
+const chapterGoal = (chapter: number, mult: number) => Math.round(300 * chapter * mult);
 
 function freshBoard(bonus: BonusWord): Board {
   const board = createBoard();
@@ -78,7 +67,7 @@ export function WordWormGame() {
   const speakWords = useAppData((d) => d.settings.speakWords);
   const { dict, error, retry } = useDictionary();
 
-  const difficulty = profile?.prefs.difficulty ?? 'easy';
+  const difficulty = profile?.prefs.difficulty ?? "easy";
   const level = DIFFICULTIES[difficulty];
   const minLength = level.worm.minWordLength;
 
@@ -87,9 +76,7 @@ export function WordWormGame() {
   const [path, setPath] = useState<Pos[]>([]);
   const [score, setScore] = useState(0);
   const [words, setWords] = useState<WormWord[]>([]);
-  const [best, setBest] = useState<{ word: string; points: number } | null>(
-    null
-  );
+  const [best, setBest] = useState<{ word: string; points: number } | null>(null);
   const [chapter, setChapter] = useState(1);
   const [chapterStart, setChapterStart] = useState(0);
   const [shuffles, setShuffles] = useState(SHUFFLES);
@@ -101,9 +88,7 @@ export function WordWormGame() {
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [showClue, setShowClue] = useState(false);
   // Show the tile guide the very first time a player opens Word Worm.
-  const [showGuide, setShowGuide] = useState(
-    () => (profile?.stats.wormWords ?? 0) === 0
-  );
+  const [showGuide, setShowGuide] = useState(() => (profile?.stats.wormWords ?? 0) === 0);
   const earnedBadges = useRef<Badge[]>([]);
   const dragging = useRef(false);
 
@@ -114,13 +99,13 @@ export function WordWormGame() {
   const over = results !== null;
   const goal = chapterGoal(chapter, level.mult);
   const progress = Math.min(1, (score - chapterStart) / goal);
-  const danger = fireLevel(board) === 'danger';
+  const danger = fireLevel(board) === "danger";
 
   // Warn once each time a fire tile gets close to the bottom.
   useEffect(() => {
     if (danger) {
       sound.fire();
-      say('Watch out! A fire tile is almost at the bottom!', 'warn', 3500);
+      say("Watch out! A fire tile is almost at the bottom!", "warn", 3500);
     }
   }, [danger]);
 
@@ -128,18 +113,18 @@ export function WordWormGame() {
     (next: Pos[]) => {
       if (next.length > path.length) {
         sound.tick(next.length - 1);
-        buzz('tap');
+        buzz("tap");
       }
       setPath(next);
     },
-    [path.length]
+    [path.length],
   );
 
   const endGame = (
-    reason: WormResultsData['reason'],
+    reason: WormResultsData["reason"],
     finalScore: number,
     finalWords = words,
-    bestWord = best
+    bestWord = best,
   ) => {
     if (!profile) {
       return;
@@ -164,31 +149,20 @@ export function WordWormGame() {
     const tiles = path
       .map((p) => {
         const t = tileAt(board, p);
-        return document
-          .querySelector(`[data-tile-id="${t?.id}"]`)
-          ?.getBoundingClientRect();
+        return document.querySelector(`[data-tile-id="${t?.id}"]`)?.getBoundingClientRect();
       })
       .filter((r): r is DOMRect => !!r);
     const boardRect = document
       .querySelector('[aria-label="Word Worm letter tiles"]')
       ?.getBoundingClientRect();
-    const trayRect = document
-      .querySelector('[data-word-tray]')
-      ?.getBoundingClientRect();
+    const trayRect = document.querySelector("[data-word-tray]")?.getBoundingClientRect();
 
     const used = path.map((p) => tileAt(board, p)).filter((t) => !!t);
     const gems = used.filter((t) => t.gem);
     const fires = used.filter((t) => t.fire).length;
-    const points = isBonus
-      ? preview.total * SCORING.bonusWordMultiplier
-      : preview.total;
+    const points = isBonus ? preview.total * SCORING.bonusWordMultiplier : preview.total;
 
-    const result = submitPath(
-      board,
-      path,
-      fireRules(difficulty, chapter),
-      Math.random
-    );
+    const result = submitPath(board, path, fireRules(difficulty, chapter), Math.random);
 
     let nextBoard = result.board;
     let nextBonus = bonus;
@@ -213,10 +187,7 @@ export function WordWormGame() {
     });
     earnedBadges.current.push(...rewards.badges);
 
-    const nextWords = [
-      { word, points, isNew: rewards.newWord, isBonus },
-      ...words,
-    ];
+    const nextWords = [{ word, points, isNew: rewards.newWord, isBonus }, ...words];
     const nextBest = !best || points > best.points ? { word, points } : best;
     setWords(nextWords);
     setBest(nextBest);
@@ -249,7 +220,7 @@ export function WordWormGame() {
     if (result.fireSpawned) {
       setTimeout(() => {
         sound.fire();
-        say('A fire tile! Use it in a word to put it out.', 'warn', 3200);
+        say("A fire tile! Use it in a word to put it out.", "warn", 3200);
       }, 1500);
     }
 
@@ -262,9 +233,7 @@ export function WordWormGame() {
         setScore((s) => s + bonusPoints);
         setBoard((b) => ({
           ...b,
-          columns: b.columns.map((col) =>
-            col.map((t) => ({ ...t, fire: false }))
-          ),
+          columns: b.columns.map((col) => col.map((t) => ({ ...t, fire: false }))),
         }));
         setChapterBanner(chapter + 1);
         rain();
@@ -278,7 +247,7 @@ export function WordWormGame() {
     if (result.gameOver) {
       setTimeout(() => {
         sound.fire();
-        endGame('fire', newScore, nextWords, nextBest);
+        endGame("fire", newScore, nextWords, nextBest);
       }, 1800);
     }
   }
@@ -305,10 +274,7 @@ export function WordWormGame() {
     const before = path[path.length - 2];
     if (before && samePos(before, pos)) {
       setPath(path.slice(0, -1));
-    } else if (
-      isAdjacent(board, last, pos) &&
-      !path.some((p) => samePos(p, pos))
-    ) {
+    } else if (isAdjacent(board, last, pos) && !path.some((p) => samePos(p, pos))) {
       select([...path, pos]);
     }
   };
@@ -321,9 +287,7 @@ export function WordWormGame() {
     next = plantWord(next, bonus.word) ?? next;
     // On harder levels a shuffle costs a fire tile, like in Bookworm.
     if (fireRules(difficulty, chapter).fireChance > 0) {
-      const top = next.columns
-        .map((col) => col[0])
-        .filter((t) => t && !t.gem && !t.fire);
+      const top = next.columns.map((col) => col[0]).filter((t) => t && !t.gem && !t.fire);
       const tile = top.length ? pick(Math.random, top) : null;
       if (tile) {
         tile.fire = true;
@@ -333,7 +297,7 @@ export function WordWormGame() {
     setPath([]);
     setShuffles((s) => s - 1);
     sound.whoosh();
-    say('Fresh letters!', 'info', 1500);
+    say("Fresh letters!", "info", 1500);
   };
 
   const onHint = () => {
@@ -343,25 +307,21 @@ export function WordWormGame() {
     const found = findWords(board, dict, minLength);
     const hint = pickHint(found, (w) => dict.isCommon(w));
     if (!hint) {
-      say('No words to spot right now. Try a shuffle!');
+      say("No words to spot right now. Try a shuffle!");
       return;
     }
     setHints((h) => h - 1);
     setPath([]);
     setHintIds(new Set(hint.path.map((p) => tileAt(board, p)?.id ?? -1)));
     setTimeout(() => setHintIds(new Set()), 3500);
-    say(
-      `Look for a ${hint.word.length}-letter word starting with ${hint.word[0]}`,
-      'info',
-      3500
-    );
+    say(`Look for a ${hint.word.length}-letter word starting with ${hint.word[0]}`, "info", 3500);
   };
 
   const onNotAWord = () => {
     setShake(true);
     setTimeout(() => setShake(false), 400);
     sound.miss();
-    buzz('miss');
+    buzz("miss");
   };
 
   const playAgain = () => {
@@ -384,16 +344,16 @@ export function WordWormGame() {
   // Keyboard: Enter submits, Backspace removes a letter, Escape clears.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         setPath([]);
-      } else if (e.key === 'Backspace') {
+      } else if (e.key === "Backspace") {
         setPath((p) => p.slice(0, -1));
-      } else if (e.key === 'Enter' && valid) {
+      } else if (e.key === "Enter" && valid) {
         submit();
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   });
 
   if (!profile) {
@@ -406,7 +366,7 @@ export function WordWormGame() {
         <div className="paper rounded-[28px] p-6">
           <p className="font-display text-2xl">{error}</p>
           <div className="mt-5 flex gap-3">
-            <Button className="flex-1" onClick={() => go('setup')}>
+            <Button className="flex-1" onClick={() => go("setup")}>
               Back
             </Button>
             <Button variant="gilt" className="flex-1" onClick={retry}>
@@ -418,7 +378,7 @@ export function WordWormGame() {
     );
   }
 
-  const tokens = path.map((p) => tileAt(board, p)?.letter ?? '');
+  const tokens = path.map((p) => tileAt(board, p)?.letter ?? "");
   // Long words shrink on phones so they fit on one line.
   const long = tokens.length > 4;
 
@@ -426,31 +386,22 @@ export function WordWormGame() {
     <main className="mx-auto max-w-5xl px-3 pt-3 pb-24 sm:px-4">
       <GameHud
         score={score}
-        onQuit={() =>
-          words.length && !over ? setConfirmFinish(true) : go('setup')
-        }
+        onQuit={() => (words.length && !over ? setConfirmFinish(true) : go("setup"))}
         stats={
           <div className="hidden min-w-32 flex-col sm:flex">
-            <span className="text-xs text-parchment-300">
-              Chapter {chapter}
-            </span>
+            <span className="text-xs text-parchment-300">Chapter {chapter}</span>
             <div className="h-2 overflow-hidden rounded-full bg-black/40">
               <motion.div
                 className="h-full bg-gradient-to-r from-emerald to-gilt-300"
                 animate={{ width: `${progress * 100}%` }}
-                transition={{ type: 'spring', stiffness: 80, damping: 20 }}
+                transition={{ type: "spring", stiffness: 80, damping: 20 }}
               />
             </div>
           </div>
         }
         actions={
           <>
-            <Button
-              variant="wood"
-              size="sm"
-              onClick={() => setShowGuide(true)}
-              aria-label="How to play"
-            >
+            <Button variant="wood" size="sm" onClick={() => setShowGuide(true)} aria-label="How to play">
               <CircleHelp className="size-5" aria-hidden />
             </Button>
             <Button
@@ -483,16 +434,12 @@ export function WordWormGame() {
                 </span>
               </span>
               <span className="text-xs whitespace-nowrap text-parchment-300">
-                {showClue ? 'Hide hint' : 'First letter'}
+                {showClue ? "Hide hint" : "First letter"}
               </span>
             </span>
             <span className="mt-0.5 block text-parchment-100">
               {bonus.clue}
-              {showClue && (
-                <b className="ml-2 text-gilt-200">
-                  Starts with {bonus.word[0]}
-                </b>
-              )}
+              {showClue && <b className="ml-2 text-gilt-200">Starts with {bonus.word[0]}</b>}
             </span>
           </button>
 
@@ -501,12 +448,7 @@ export function WordWormGame() {
               Opening the dictionary…
             </div>
           ) : (
-            <div
-              className={clsx(
-                'w-full max-w-[480px] rounded-[24px]',
-                danger && 'fire-danger'
-              )}
-            >
+            <div className={clsx("w-full max-w-[480px] rounded-[24px]", danger && "fire-danger")}>
               <HexBoard
                 board={board}
                 path={path}
@@ -528,61 +470,41 @@ export function WordWormGame() {
           <div
             data-word-tray
             className={clsx(
-              'paper flex min-h-20 items-center gap-3 rounded-[22px] px-4 py-3 transition-shadow',
-              valid &&
-                'shadow-[0_0_0_3px_var(--color-emerald),0_0_30px_rgba(46,184,114,0.45)]'
+              "paper flex min-h-20 items-center gap-3 rounded-[22px] px-4 py-3 transition-shadow",
+              valid && "shadow-[0_0_0_3px_var(--color-emerald),0_0_30px_rgba(46,184,114,0.45)]",
             )}
             aria-live="polite"
           >
-            <div
-              className={clsx(
-                'flex min-w-0 flex-1 flex-wrap',
-                long ? 'gap-0.5 sm:gap-1' : 'gap-1'
-              )}
-            >
+            <div className={clsx("flex min-w-0 flex-1 flex-wrap", long ? "gap-0.5 sm:gap-1" : "gap-1")}>
               {/* No exit animation: on submit the word clears at once, so
                   the bar never jumps while letters shrink away. */}
               {tokens.map((letter, i) => (
                 <motion.span
                   key={`${i}-${letter}`}
-                  className={clsx(
-                    'tile',
-                    long
-                      ? 'size-6 text-sm sm:size-8 sm:text-lg'
-                      : 'size-8 text-lg'
-                  )}
+                  className={clsx("tile", long ? "size-6 text-sm sm:size-8 sm:text-lg" : "size-8 text-lg")}
                   initial={{ scale: 0, y: 10 }}
                   animate={{ scale: 1, y: 0 }}
                 >
-                  {letter === 'QU' ? 'Qu' : letter}
+                  {letter === "QU" ? "Qu" : letter}
                 </motion.span>
               ))}
-              {!tokens.length && (
-                <span className="text-ink-soft">
-                  Tap or drag across touching letters
-                </span>
-              )}
+              {!tokens.length && <span className="text-ink-soft">Tap or drag across touching letters</span>}
             </div>
             <div className="shrink-0 text-right">
               {valid && preview ? (
                 <>
                   <div className="font-display text-2xl font-semibold text-emerald tabular-nums">
                     +
-                    {(isBonus
-                      ? preview.total * SCORING.bonusWordMultiplier
-                      : preview.total
-                    ).toLocaleString()}
+                    {(isBonus ? preview.total * SCORING.bonusWordMultiplier : preview.total).toLocaleString()}
                   </div>
                   <div className="text-xs font-bold text-ink-soft">
-                    {isBonus ? 'Bonus word!' : 'Real word!'}
+                    {isBonus ? "Bonus word!" : "Real word!"}
                   </div>
                 </>
               ) : (
                 word.length > 0 && (
                   <div className="text-xs font-bold text-ink-soft">
-                    {word.length < minLength
-                      ? `${minLength}+ letters`
-                      : 'Not a word yet'}
+                    {word.length < minLength ? `${minLength}+ letters` : "Not a word yet"}
                   </div>
                 )
               )}
@@ -626,8 +548,8 @@ export function WordWormGame() {
               onClick={() => (valid ? submit() : onNotAWord())}
               disabled={!path.length || over}
               className={clsx(
-                '!h-16 flex-col gap-0.5 !px-1 whitespace-nowrap',
-                valid && 'ring-4 ring-emerald/70'
+                "!h-16 flex-col gap-0.5 !px-1 whitespace-nowrap",
+                valid && "ring-4 ring-emerald/70",
               )}
             >
               <Check className="size-5" aria-hidden />
@@ -637,9 +559,7 @@ export function WordWormGame() {
 
           {words.length > 0 && (
             <div className="wood rounded-2xl p-3">
-              <h2 className="text-sm font-bold text-parchment-300">
-                Your words
-              </h2>
+              <h2 className="text-sm font-bold text-parchment-300">Your words</h2>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {words.slice(0, 16).map((w, i) => (
                   <li key={`${w.word}-${i}`}>
@@ -659,31 +579,21 @@ export function WordWormGame() {
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ opacity: 0, y: -40 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
           >
             <p className="gilt-text font-display text-6xl font-bold drop-shadow-[0_3px_0_rgba(0,0,0,0.5)]">
               Chapter {chapterBanner}
             </p>
-            <p className="mt-2 text-lg font-bold text-parchment-50">
-              Bonus points, and every fire is out!
-            </p>
+            <p className="mt-2 text-lg font-bold text-parchment-50">Bonus points, and every fire is out!</p>
           </motion.div>
         )}
       </AnimatePresence>
 
       <TileGuide open={showGuide} onClose={() => setShowGuide(false)} />
 
-      <WormResults
-        data={results}
-        onPlayAgain={playAgain}
-        onChangeGame={() => go('setup')}
-      />
+      <WormResults data={results} onPlayAgain={playAgain} onChangeGame={() => go("setup")} />
 
-      <Modal
-        open={confirmFinish}
-        onClose={() => setConfirmFinish(false)}
-        title="Finish this game?"
-      >
+      <Modal open={confirmFinish} onClose={() => setConfirmFinish(false)} title="Finish this game?">
         <p className="mt-2 text-ink-soft">Your points are already saved.</p>
         <div className="mt-6 flex gap-3">
           <Button className="flex-1" onClick={() => setConfirmFinish(false)}>
@@ -694,7 +604,7 @@ export function WordWormGame() {
             className="flex-1"
             onClick={() => {
               setConfirmFinish(false);
-              endGame('finished', score);
+              endGame("finished", score);
             }}
           >
             Finish game

@@ -1,10 +1,10 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef } from "react";
 
-import { attachCanvas, rain, resize } from '@/fx/confetti';
-import { dismissTitle, useFx } from '@/fx/fxBus';
-import type { WordCelebration } from '@/fx/fxBus';
-import { TIER_LABELS } from '@/game/scoring';
+import { attachCanvas, rain, resize } from "@/fx/confetti";
+import { dismissTitle, useFx } from "@/fx/fxBus";
+import type { WordCelebration } from "@/fx/fxBus";
+import { TIER_LABELS } from "@/game/scoring";
 
 const TIER_SCALE = {
   nice: 0.8,
@@ -26,12 +26,12 @@ function Rays({ size, color }: { size: number; color: string }) {
         left: -size / 2,
         top: -size / 2,
         background: `repeating-conic-gradient(from 0deg, color-mix(in oklab, ${color} 45%, #f0cf72) 0deg 7deg, transparent 7deg 15deg)`,
-        maskImage: 'radial-gradient(circle, #000 12%, transparent 66%)',
-        WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 66%)',
+        maskImage: "radial-gradient(circle, #000 12%, transparent 66%)",
+        WebkitMaskImage: "radial-gradient(circle, #000 12%, transparent 66%)",
       }}
       initial={{ scale: 0.2, opacity: 0, rotate: 0 }}
       animate={{ scale: 1, opacity: [0, 0.9, 0.75, 0], rotate: 160 }}
-      transition={{ duration: 1.8, ease: 'easeOut', times: [0, 0.15, 0.7, 1] }}
+      transition={{ duration: 1.8, ease: "easeOut", times: [0, 0.15, 0.7, 1] }}
     />
   );
 }
@@ -53,11 +53,9 @@ function CompactBanner({ c }: { c: WordCelebration }) {
             y: 0,
             opacity: 1,
           }}
-          transition={{ type: 'spring', stiffness: 420, damping: 20 }}
+          transition={{ type: "spring", stiffness: 420, damping: 20 }}
         >
-          <span className="font-display text-2xl font-semibold">
-            {TIER_LABELS[c.tier]}
-          </span>
+          <span className="font-display text-2xl font-semibold">{TIER_LABELS[c.tier]}</span>
           <span className="text-2xl font-extrabold text-emerald tabular-nums">
             +{c.points.toLocaleString()}
           </span>
@@ -83,7 +81,7 @@ function CompactBanner({ c }: { c: WordCelebration }) {
 }
 
 function WordBanner({ c }: { c: WordCelebration }) {
-  const big = c.tier !== 'nice' && c.tier !== 'great';
+  const big = c.tier !== "nice" && c.tier !== "great";
   const letters = [...c.word];
   const tileSize = Math.max(28, Math.min(52, 340 / letters.length));
   return (
@@ -93,7 +91,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, y: -30, transition: { duration: 0.3 } }}
     >
-      {c.tier !== 'nice' && <Rays size={big ? 620 : 420} color={c.color} />}
+      {c.tier !== "nice" && <Rays size={big ? 620 : 420} color={c.color} />}
       {/* A soft dark plate keeps the gilt lettering readable over the tiles. */}
       <motion.div
         aria-hidden
@@ -102,7 +100,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
           width: big ? 520 : 400,
           height: big ? 330 : 260,
           background:
-            'radial-gradient(closest-side, rgb(11 31 23 / 0.88), rgb(11 31 23 / 0.6) 60%, transparent)',
+            "radial-gradient(closest-side, rgb(11 31 23 / 0.88), rgb(11 31 23 / 0.6) 60%, transparent)",
         }}
         initial={{ scale: 0.4, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -112,7 +110,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
         className="absolute -translate-x-1/2 -translate-y-1/2 text-center"
         initial={{ scale: 0.4 }}
         animate={{ scale: TIER_SCALE[c.tier] }}
-        transition={{ type: 'spring', stiffness: 380, damping: 16 }}
+        transition={{ type: "spring", stiffness: 380, damping: 16 }}
       >
         <motion.div
           className="gilt-text font-display text-3xl font-semibold whitespace-nowrap drop-shadow-[0_2px_0_rgba(0,0,0,0.5)]"
@@ -122,10 +120,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
         >
           {TIER_LABELS[c.tier]}
         </motion.div>
-        <div
-          className="mt-2 flex justify-center gap-1"
-          style={{ perspective: 600 }}
-        >
+        <div className="mt-2 flex justify-center gap-1" style={{ perspective: 600 }}>
           {letters.map((ch, i) => (
             <motion.span
               key={i}
@@ -186,9 +181,9 @@ export function FxLayer() {
 
   useEffect(() => {
     attachCanvas(canvas.current);
-    window.addEventListener('resize', resize);
+    window.addEventListener("resize", resize);
     return () => {
-      window.removeEventListener('resize', resize);
+      window.removeEventListener("resize", resize);
       attachCanvas(null);
     };
   }, []);
@@ -206,11 +201,7 @@ export function FxLayer() {
     <>
       <AnimatePresence>
         {word &&
-          (word.compact ? (
-            <CompactBanner key={word.id} c={word} />
-          ) : (
-            <WordBanner key={word.id} c={word} />
-          ))}
+          (word.compact ? <CompactBanner key={word.id} c={word} /> : <WordBanner key={word.id} c={word} />)}
       </AnimatePresence>
 
       {flyers.map((f) => (
@@ -224,7 +215,7 @@ export function FxLayer() {
             scale: [0.6, 1.2, 0.5],
             opacity: [0, 1, 0.9],
           }}
-          transition={{ duration: 0.85, times: [0, 0.3, 1], ease: 'easeInOut' }}
+          transition={{ duration: 0.85, times: [0, 0.3, 1], ease: "easeInOut" }}
         >
           {f.label}
         </motion.div>
@@ -238,14 +229,14 @@ export function FxLayer() {
               key={message.id}
               role="status"
               className={
-                message.tone === 'warn'
-                  ? 'rounded-2xl bg-ember px-4 py-2.5 text-center font-bold text-white shadow-lg'
-                  : 'paper rounded-2xl px-4 py-2.5 text-center font-bold'
+                message.tone === "warn"
+                  ? "rounded-2xl bg-ember px-4 py-2.5 text-center font-bold text-white shadow-lg"
+                  : "paper rounded-2xl px-4 py-2.5 text-center font-bold"
               }
               initial={{ y: 16, scale: 0.9, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: 8, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+              transition={{ type: "spring", stiffness: 420, damping: 26 }}
             >
               {message.text}
             </motion.div>
@@ -263,7 +254,7 @@ export function FxLayer() {
               initial={{ y: -24, scale: 0.9, opacity: 0 }}
               animate={{ y: 0, scale: 1, opacity: 1 }}
               exit={{ y: -40, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
               role="status"
             >
               <motion.span
@@ -275,12 +266,8 @@ export function FxLayer() {
                 {t.badge.icon}
               </motion.span>
               <span>
-                <span className="block text-sm text-ink-soft">
-                  Badge earned
-                </span>
-                <span className="font-display text-lg font-semibold">
-                  {t.badge.name}
-                </span>
+                <span className="block text-sm text-ink-soft">Badge earned</span>
+                <span className="font-display text-lg font-semibold">{t.badge.name}</span>
               </span>
             </motion.div>
           ))}
@@ -302,18 +289,14 @@ export function FxLayer() {
               aria-hidden
               className="absolute size-[160vmax] rounded-full opacity-70"
               style={{
-                background:
-                  'repeating-conic-gradient(#f0cf72 0deg 8deg, transparent 8deg 18deg)',
-                maskImage: 'radial-gradient(circle, #000 4%, transparent 50%)',
-                WebkitMaskImage:
-                  'radial-gradient(circle, #000 4%, transparent 50%)',
-                animation: 'rays 14s linear infinite',
+                background: "repeating-conic-gradient(#f0cf72 0deg 8deg, transparent 8deg 18deg)",
+                maskImage: "radial-gradient(circle, #000 4%, transparent 50%)",
+                WebkitMaskImage: "radial-gradient(circle, #000 4%, transparent 50%)",
+                animation: "rays 14s linear infinite",
               }}
             />
             <div className="relative text-center" style={{ perspective: 800 }}>
-              <p className="font-display text-2xl text-gilt-200">
-                You earned a new title
-              </p>
+              <p className="font-display text-2xl text-gilt-200">You earned a new title</p>
               <motion.div
                 className="mx-auto my-4 grid size-40 place-items-center rounded-full bg-gradient-to-b from-gilt-200 via-gilt-400 to-gilt-500 text-7xl shadow-[0_0_60px_rgba(240,207,114,0.6)] ring-4 ring-gilt-200/60"
                 initial={{ rotateY: 0, scale: 0 }}
@@ -322,9 +305,7 @@ export function FxLayer() {
               >
                 {title.title.icon}
               </motion.div>
-              <p className="gilt-text font-display text-5xl font-bold sm:text-6xl">
-                {title.title.name}
-              </p>
+              <p className="gilt-text font-display text-5xl font-bold sm:text-6xl">{title.title.name}</p>
               <p className="mt-4 text-parchment-200/80">Tap to keep playing</p>
             </div>
           </motion.button>

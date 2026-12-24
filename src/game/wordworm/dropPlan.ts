@@ -1,4 +1,4 @@
-import type { Board } from '@/game/wordworm/board';
+import type { Board } from "@/game/wordworm/board";
 
 /**
  * How a tile should move after the board changes.
@@ -6,9 +6,7 @@ import type { Board } from '@/game/wordworm/board';
  *   or, for a new tile, falling in from above the board.
  * - appear: a new tile that grows in place (shuffles and other rerolls).
  */
-export type TileMove =
-  | { kind: 'fall'; rows: number; col: number }
-  | { kind: 'appear'; order: number };
+export type TileMove = { kind: "fall"; rows: number; col: number } | { kind: "appear"; order: number };
 
 /**
  * Works out the animation for each tile between two boards. Tiles that stay
@@ -17,15 +15,11 @@ export type TileMove =
  */
 export function dropPlan(before: Board, after: Board): Map<number, TileMove> {
   const was = new Map<number, { c: number; r: number }>();
-  before.columns.forEach((col, c) =>
-    col.forEach((tile, r) => was.set(tile.id, { c, r }))
-  );
+  before.columns.forEach((col, c) => col.forEach((tile, r) => was.set(tile.id, { c, r })));
 
-  const newCounts = after.columns.map(
-    (col) => col.filter((t) => !was.has(t.id)).length
-  );
+  const newCounts = after.columns.map((col) => col.filter((t) => !was.has(t.id)).length);
   const gravity = after.columns.every((col, c) =>
-    col.every((t, r) => !was.has(t.id) === r < (newCounts[c] ?? 0))
+    col.every((t, r) => !was.has(t.id) === r < (newCounts[c] ?? 0)),
   );
 
   const plan = new Map<number, TileMove>();
@@ -35,14 +29,12 @@ export function dropPlan(before: Board, after: Board): Map<number, TileMove> {
       if (!prev) {
         plan.set(
           tile.id,
-          gravity
-            ? { kind: 'fall', rows: newCounts[c] ?? 0, col: c }
-            : { kind: 'appear', order: c + r }
+          gravity ? { kind: "fall", rows: newCounts[c] ?? 0, col: c } : { kind: "appear", order: c + r },
         );
       } else if (prev.c === c && r > prev.r) {
-        plan.set(tile.id, { kind: 'fall', rows: r - prev.r, col: c });
+        plan.set(tile.id, { kind: "fall", rows: r - prev.r, col: c });
       }
-    })
+    }),
   );
   return plan;
 }

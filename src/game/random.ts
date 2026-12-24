@@ -17,7 +17,7 @@ export const randInt = (rng: Rng, n: number) => Math.floor(rng() * n);
 
 export function pick<T>(rng: Rng, items: readonly T[]): T {
   if (!items.length) {
-    throw new Error('pick() called with an empty list');
+    throw new Error("pick() called with an empty list");
   }
   return items[randInt(rng, items.length)] as T;
 }

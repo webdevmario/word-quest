@@ -1,4 +1,4 @@
-import type { Tier } from '@/game/scoring';
+import type { Tier } from "@/game/scoring";
 
 /**
  * All sounds are synthesized with Web Audio, so there are no audio files.
@@ -15,13 +15,12 @@ export function setMuted(value: boolean) {
 }
 
 function audio(): AudioContext | null {
-  if (muted || typeof window === 'undefined') {
+  if (muted || typeof window === "undefined") {
     return null;
   }
   const AC =
     window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext;
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) {
     return null;
   }
@@ -36,7 +35,7 @@ function audio(): AudioContext | null {
     wet.gain.value = 0.22;
     reverb.connect(wet).connect(master);
   }
-  if (ctx.state === 'suspended') {
+  if (ctx.state === "suspended") {
     void ctx.resume();
   }
   return ctx;
@@ -65,14 +64,7 @@ interface Voice {
 }
 
 /** A plucked, slightly woody voice: two oscillators through a closing filter. */
-function pluck({
-  freq,
-  at = 0,
-  dur = 0.5,
-  vol = 0.22,
-  type = 'triangle',
-  bright = 6,
-}: Voice) {
+function pluck({ freq, at = 0, dur = 0.5, vol = 0.22, type = "triangle", bright = 6 }: Voice) {
   const ac = audio();
   if (!ac || !master || !reverb) {
     return;
@@ -80,7 +72,7 @@ function pluck({
   const t = ac.currentTime + at;
   const gain = ac.createGain();
   const filter = ac.createBiquadFilter();
-  filter.type = 'lowpass';
+  filter.type = "lowpass";
   filter.frequency.setValueAtTime(freq * bright, t);
   filter.frequency.exponentialRampToValueAtTime(freq * 1.5, t + dur);
   gain.gain.setValueAtTime(0.0001, t);
@@ -91,7 +83,7 @@ function pluck({
   gain.connect(reverb);
   for (const [mult, type2, level] of [
     [1, type, 1],
-    [2, 'sine', 0.35],
+    [2, "sine", 0.35],
   ] as const) {
     const osc = ac.createOscillator();
     const g = ac.createGain();
@@ -113,7 +105,7 @@ function noise(at: number, dur: number, vol: number, from: number, to: number) {
   const src = ac.createBufferSource();
   src.buffer = impulse(ac, dur);
   const filter = ac.createBiquadFilter();
-  filter.type = 'bandpass';
+  filter.type = "bandpass";
   filter.frequency.setValueAtTime(from, t);
   filter.frequency.exponentialRampToValueAtTime(to, t + dur);
   const gain = ac.createGain();
@@ -123,10 +115,7 @@ function noise(at: number, dur: number, vol: number, from: number, to: number) {
 }
 
 // C major pentatonic from C5 upward.
-const SCALE = [
-  523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760,
-  2093,
-];
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093];
 const note = (i: number) => SCALE[Math.min(i, SCALE.length - 1)] as number;
 
 export const sound = {
@@ -136,7 +125,7 @@ export const sound = {
   },
 
   tap() {
-    pluck({ freq: 880, dur: 0.08, vol: 0.06, type: 'sine' });
+    pluck({ freq: 880, dur: 0.08, vol: 0.06, type: "sine" });
   },
 
   success(tier: Tier, letters: number) {
@@ -147,40 +136,36 @@ export const sound = {
     }
     const at = top * 0.045 + 0.02;
     const chord = [523.25, 659.25, 783.99, 1046.5];
-    const size = { nice: 2, great: 3, excellent: 4, superb: 4, legendary: 4 }[
-      tier
-    ];
-    chord
-      .slice(0, size)
-      .forEach((f) => pluck({ freq: f, at, dur: 1.1, vol: 0.12, bright: 4 }));
-    if (tier === 'superb' || tier === 'legendary') {
+    const size = { nice: 2, great: 3, excellent: 4, superb: 4, legendary: 4 }[tier];
+    chord.slice(0, size).forEach((f) => pluck({ freq: f, at, dur: 1.1, vol: 0.12, bright: 4 }));
+    if (tier === "superb" || tier === "legendary") {
       [2093, 2637, 3136, 4186].forEach((f, i) =>
         pluck({
           freq: f,
           at: at + 0.12 + i * 0.07,
           dur: 0.6,
           vol: 0.05,
-          type: 'sine',
-        })
+          type: "sine",
+        }),
       );
-      pluck({ freq: 130.81, at, dur: 1.4, vol: 0.18, type: 'sine', bright: 2 });
+      pluck({ freq: 130.81, at, dur: 1.4, vol: 0.18, type: "sine", bright: 2 });
     }
   },
 
   shimmer() {
     [1568, 1976, 2349, 2637, 3136].forEach((f, i) =>
-      pluck({ freq: f, at: i * 0.05, dur: 0.5, vol: 0.05, type: 'sine' })
+      pluck({ freq: f, at: i * 0.05, dur: 0.5, vol: 0.05, type: "sine" }),
     );
   },
 
   miss() {
-    pluck({ freq: 196, dur: 0.22, vol: 0.1, type: 'sine', bright: 2 });
+    pluck({ freq: 196, dur: 0.22, vol: 0.1, type: "sine", bright: 2 });
     pluck({
       freq: 185,
       at: 0.09,
       dur: 0.25,
       vol: 0.08,
-      type: 'sine',
+      type: "sine",
       bright: 2,
     });
   },
@@ -195,17 +180,15 @@ export const sound = {
 
   badge() {
     [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) =>
-      pluck({ freq: f, at: i * 0.09, dur: 0.6, vol: 0.13 })
+      pluck({ freq: f, at: i * 0.09, dur: 0.6, vol: 0.13 }),
     );
   },
 
   fanfare() {
     const run = [392, 523.25, 659.25, 783.99, 1046.5];
-    run.forEach((f, i) =>
-      pluck({ freq: f, at: i * 0.11, dur: 0.5, vol: 0.14 })
-    );
+    run.forEach((f, i) => pluck({ freq: f, at: i * 0.11, dur: 0.5, vol: 0.14 }));
     [523.25, 659.25, 783.99, 1046.5].forEach((f) =>
-      pluck({ freq: f, at: 0.6, dur: 1.6, vol: 0.1, bright: 3 })
+      pluck({ freq: f, at: 0.6, dur: 1.6, vol: 0.1, bright: 3 }),
     );
   },
 };

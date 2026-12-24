@@ -1,16 +1,16 @@
-import clsx from 'clsx';
-import { ArrowLeft } from 'lucide-react';
-import { useId, useState } from 'react';
+import clsx from "clsx";
+import { ArrowLeft } from "lucide-react";
+import { useId, useState } from "react";
 
-import { useNav } from '@/app/nav';
-import { BookCover } from '@/components/BookCover';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { AVATARS, COVERS } from '@/game/appearance';
-import { createProfile, deleteProfile, editProfile } from '@/store/actions';
-import { useAppData } from '@/store/appStore';
+import { useNav } from "@/app/nav";
+import { BookCover } from "@/components/BookCover";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { AVATARS, COVERS } from "@/game/appearance";
+import { createProfile, deleteProfile, editProfile } from "@/store/actions";
+import { useAppData } from "@/store/appStore";
 
-import type { FormEvent } from 'react';
+import type { FormEvent } from "react";
 
 export function ProfileEditor() {
   const { go, editingId } = useNav();
@@ -18,38 +18,32 @@ export function ProfileEditor() {
   const existing = profiles.find((p) => p.id === editingId) ?? null;
   const usedColors = profiles.map((p) => p.color);
 
-  const [name, setName] = useState(existing?.name ?? '');
+  const [name, setName] = useState(existing?.name ?? "");
   const [avatar, setAvatar] = useState(
-    () =>
-      existing?.avatar ??
-      AVATARS[Math.floor(Math.random() * AVATARS.length)] ??
-      '🦊'
+    () => existing?.avatar ?? AVATARS[Math.floor(Math.random() * AVATARS.length)] ?? "🦊",
   );
   const [color, setColor] = useState<string>(
-    existing?.color ??
-      COVERS.find((c) => !usedColors.includes(c.color))?.color ??
-      COVERS[0].color
+    existing?.color ?? COVERS.find((c) => !usedColors.includes(c.color))?.color ?? COVERS[0].color,
   );
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const nameId = useId();
 
-  const back = () =>
-    existing ? go('setup', { profileId: existing.id }) : go('home');
+  const back = () => (existing ? go("setup", { profileId: existing.id }) : go("home"));
 
   const save = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Type a name for this player.');
+      setError("Type a name for this player.");
       return;
     }
     if (existing) {
       editProfile(existing.id, { name: trimmed, avatar, color });
-      go('setup', { profileId: existing.id });
+      go("setup", { profileId: existing.id });
     } else {
       const p = createProfile({ name: trimmed, avatar, color });
-      go('setup', { profileId: p.id });
+      go("setup", { profileId: p.id });
     }
   };
 
@@ -63,7 +57,7 @@ export function ProfileEditor() {
         <div className="flex flex-col items-center gap-3">
           <BookCover name={name} avatar={avatar} color={color} size="lg" />
           <h2 className="mt-2 font-display text-3xl font-semibold">
-            {existing ? 'Edit player' : 'New player'}
+            {existing ? "Edit player" : "New player"}
           </h2>
         </div>
 
@@ -76,11 +70,10 @@ export function ProfileEditor() {
           maxLength={14}
           autoComplete="off"
           // Focus the name box right away for a new player.
-          // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={!existing}
           onChange={(e) => {
             setName(e.target.value);
-            setError('');
+            setError("");
           }}
           placeholder="Type a name"
           aria-invalid={!!error}
@@ -104,10 +97,10 @@ export function ProfileEditor() {
                 aria-label={`Buddy ${a}`}
                 onClick={() => setAvatar(a)}
                 className={clsx(
-                  'grid aspect-square place-items-center rounded-xl text-2xl transition',
+                  "grid aspect-square place-items-center rounded-xl text-2xl transition",
                   a === avatar
-                    ? 'scale-110 bg-gradient-to-b from-gilt-200 to-gilt-400 shadow-md ring-2 ring-gilt-700'
-                    : 'bg-parchment-200/70 hover:bg-parchment-300/70'
+                    ? "scale-110 bg-gradient-to-b from-gilt-200 to-gilt-400 shadow-md ring-2 ring-gilt-700"
+                    : "bg-parchment-200/70 hover:bg-parchment-300/70",
                 )}
               >
                 {a}
@@ -127,9 +120,9 @@ export function ProfileEditor() {
                 aria-label={`${c.name} cover`}
                 onClick={() => setColor(c.color)}
                 className={clsx(
-                  'size-11 rounded-full shadow-inner transition',
+                  "size-11 rounded-full shadow-inner transition",
                   c.color === color &&
-                    'scale-110 ring-4 ring-gilt-400 ring-offset-2 ring-offset-parchment-100'
+                    "scale-110 ring-4 ring-gilt-400 ring-offset-2 ring-offset-parchment-100",
                 )}
                 style={{ background: c.color }}
               />
@@ -138,7 +131,7 @@ export function ProfileEditor() {
         </fieldset>
 
         <Button type="submit" variant="gilt" size="lg" className="mt-8 w-full">
-          {existing ? 'Save changes' : 'Create player'}
+          {existing ? "Save changes" : "Create player"}
         </Button>
         {existing && (
           <button
@@ -154,11 +147,10 @@ export function ProfileEditor() {
       <Modal
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        title={`Delete ${existing?.name ?? 'player'}?`}
+        title={`Delete ${existing?.name ?? "player"}?`}
       >
         <p className="mt-2 text-ink-soft">
-          This erases their points, badges and Word Book on this device. It
-          can’t be undone.
+          This erases their points, badges and Word Book on this device. It can’t be undone.
         </p>
         <div className="mt-6 flex gap-3">
           <Button className="flex-1" onClick={() => setConfirmDelete(false)}>
@@ -170,7 +162,7 @@ export function ProfileEditor() {
               if (existing) {
                 deleteProfile(existing.id);
               }
-              go('home', { profileId: null });
+              go("home", { profileId: null });
             }}
           >
             Delete player

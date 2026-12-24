@@ -1,6 +1,6 @@
-import type { Tier } from '@/game/scoring';
+import type { Tier } from "@/game/scoring";
 
-const PATTERNS: Record<Tier | 'tap' | 'miss', number[]> = {
+const PATTERNS: Record<Tier | "tap" | "miss", number[]> = {
   tap: [6],
   miss: [20, 40, 20],
   nice: [12],
@@ -12,7 +12,7 @@ const PATTERNS: Record<Tier | 'tap' | 'miss', number[]> = {
 
 /** A small buzz on phones that support it (Android). Silently skipped elsewhere. */
 export function buzz(kind: keyof typeof PATTERNS) {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+  if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     try {
       navigator.vibrate(PATTERNS[kind]);
     } catch {

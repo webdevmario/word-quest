@@ -1,7 +1,7 @@
-import { DIFFICULTIES } from '@/game/difficulty';
-import { awardBadges, collectWord, titleFor } from '@/game/progression';
-import type { Badge, Title } from '@/game/progression';
-import { SCORING } from '@/game/scoring';
+import { DIFFICULTIES } from "@/game/difficulty";
+import { awardBadges, collectWord, titleFor } from "@/game/progression";
+import type { Badge, Title } from "@/game/progression";
+import { SCORING } from "@/game/scoring";
 import type {
   AppData,
   CustomDefinition,
@@ -10,9 +10,9 @@ import type {
   Profile,
   Settings,
   Theme,
-} from '@/game/types';
-import { normalizeProfile } from '@/services/storage';
-import { updateData } from '@/store/appStore';
+} from "@/game/types";
+import { normalizeProfile } from "@/services/storage";
+import { updateData } from "@/store/appStore";
 
 /** What a change earned, so the UI can celebrate it. */
 export interface Rewards {
@@ -23,7 +23,7 @@ export interface Rewards {
 
 function withProfile(
   id: string,
-  change: (p: Profile, data: AppData) => { newWord?: boolean } | void
+  change: (p: Profile, data: AppData) => { newWord?: boolean } | void,
 ): Rewards {
   return updateData((data) => {
     const profile = data.profiles.find((p) => p.id === id);
@@ -93,7 +93,7 @@ export function resetProgress(id: string) {
   });
 }
 
-export function setPrefs(id: string, prefs: Partial<Profile['prefs']>) {
+export function setPrefs(id: string, prefs: Partial<Profile["prefs"]>) {
   updateData((data) => {
     const p = data.profiles.find((x) => x.id === id);
     if (p) {
@@ -150,34 +150,24 @@ export interface PuzzleBonuses {
   record: boolean;
 }
 
-export function puzzleBonuses(
-  summary: PuzzleSummary
-): Omit<PuzzleBonuses, 'record'> {
+export function puzzleBonuses(summary: PuzzleSummary): Omit<PuzzleBonuses, "record"> {
   const d = DIFFICULTIES[summary.difficulty];
   const clear = Math.round(SCORING.clearBonus * d.mult);
   const par = summary.wordCount * d.search.parPerWord;
   const speed = Math.max(0, Math.round((par - summary.seconds) * d.mult));
-  const noHint =
-    summary.hintsUsed === 0 ? Math.round(SCORING.noHintBonus * d.mult) : 0;
+  const noHint = summary.hintsUsed === 0 ? Math.round(SCORING.noHintBonus * d.mult) : 0;
   return { clear, speed, noHint, total: clear + speed + noHint };
 }
 
-export function completePuzzle(
-  id: string,
-  summary: PuzzleSummary
-): Rewards & { bonuses: PuzzleBonuses } {
+export function completePuzzle(id: string, summary: PuzzleSummary): Rewards & { bonuses: PuzzleBonuses } {
   const base = puzzleBonuses(summary);
   let record = false;
   const rewards = withProfile(id, (p) => {
     const s = p.stats;
     p.points += base.total;
     s.puzzlesCompleted++;
-    s.levelsCompleted[summary.difficulty] =
-      (s.levelsCompleted[summary.difficulty] ?? 0) + 1;
-    if (
-      summary.themeId !== 'mix' &&
-      !s.themesCompleted.includes(summary.themeId)
-    ) {
+    s.levelsCompleted[summary.difficulty] = (s.levelsCompleted[summary.difficulty] ?? 0) + 1;
+    if (summary.themeId !== "mix" && !s.themesCompleted.includes(summary.themeId)) {
       s.themesCompleted.push(summary.themeId);
     }
     const prev = s.bestTimes[summary.difficulty];
@@ -185,17 +175,11 @@ export function completePuzzle(
     if (prev === undefined || summary.seconds < prev) {
       s.bestTimes[summary.difficulty] = summary.seconds;
     }
-    s.fastest =
-      s.fastest === null
-        ? summary.seconds
-        : Math.min(s.fastest, summary.seconds);
-    if (summary.hintsUsed === 0 && summary.difficulty !== 'easy') {
+    s.fastest = s.fastest === null ? summary.seconds : Math.min(s.fastest, summary.seconds);
+    if (summary.hintsUsed === 0 && summary.difficulty !== "easy") {
       s.noHintClears++;
     }
-    s.bestPuzzleScore = Math.max(
-      s.bestPuzzleScore,
-      summary.wordPoints + base.total
-    );
+    s.bestPuzzleScore = Math.max(s.bestPuzzleScore, summary.wordPoints + base.total);
   });
   return { ...rewards, bonuses: { ...base, record } };
 }
@@ -283,8 +267,7 @@ export function recordGuessGame(id: string, e: GuessGameEvent): Rewards {
     s.guessWon++;
     s.guessStreak++;
     s.guessBestStreak = Math.max(s.guessBestStreak, s.guessStreak);
-    s.guessBestTries =
-      s.guessBestTries === null ? e.tries : Math.min(s.guessBestTries, e.tries);
+    s.guessBestTries = s.guessBestTries === null ? e.tries : Math.min(s.guessBestTries, e.tries);
     s.guessDist[e.tries] = (s.guessDist[e.tries] ?? 0) + 1;
     if (e.daily) {
       s.dailyWins++;
@@ -333,10 +316,7 @@ export function setWordRules(allowed: string[], blocked: string[]) {
   });
 }
 
-export function setCustomDefinition(
-  word: string,
-  def: CustomDefinition | null
-) {
+export function setCustomDefinition(word: string, def: CustomDefinition | null) {
   updateData((data) => {
     const key = word.toUpperCase();
     if (def) {
