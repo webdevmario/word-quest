@@ -66,7 +66,7 @@ function CompactBanner({ c }: { c: WordCelebration }) {
           <div className="flex flex-wrap justify-center gap-1.5">
             {c.chips.map((chip, i) => (
               <motion.span
-                key={chip}
+                key={`${chip}-${i}`}
                 className="rounded-full bg-gilt-300 px-3 py-0.5 text-sm font-bold whitespace-nowrap text-ink shadow"
                 initial={{ y: 10, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -160,7 +160,7 @@ function WordBanner({ c }: { c: WordCelebration }) {
           <div className="mt-1 flex flex-wrap justify-center gap-1.5">
             {c.chips.map((chip, i) => (
               <motion.span
-                key={chip}
+                key={`${chip}-${i}`}
                 className="rounded-full bg-gilt-300 px-3 py-0.5 text-sm font-bold whitespace-nowrap text-ink shadow"
                 initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
