@@ -12,7 +12,7 @@ import { queueBadges } from "@/fx/fxBus";
 import { noteCardOpened } from "@/store/actions";
 import { useAppData } from "@/store/appStore";
 
-type Status = "ready" | "loading" | "missing";
+type Status = "ready" | "loading" | "missing" | "failed";
 
 /** Shows the example sentence with the word itself in bold. */
 function Example({ text, word }: { text: string; word: string }) {
@@ -28,11 +28,22 @@ export function WordCard() {
   const [online, setOnline] = useState<{
     word: string;
     meaning: WordMeaning | null;
+    failed?: boolean;
   } | null>(null);
 
   const local = cardWord ? localMeaning(cardWord, custom) : null;
   const meaning = local ?? (online?.word === cardWord ? online.meaning : null);
-  const status: Status = meaning ? "ready" : online?.word === cardWord ? "missing" : "loading";
+  const status = cardStatus();
+
+  function cardStatus(): Status {
+    if (meaning) {
+      return "ready";
+    }
+    if (online?.word !== cardWord) {
+      return "loading";
+    }
+    return online?.failed ? "failed" : "missing";
+  }
 
   useEffect(() => {
     if (!cardWord) {
@@ -45,16 +56,17 @@ export function WordCard() {
       return;
     }
     let cancelled = false;
-    void onlineMeaning(cardWord).then((m) => {
-      if (!cancelled) {
-        setOnline({ word: cardWord, meaning: m });
-      }
-    });
+    onlineMeaning(cardWord).then(
+      (m) => !cancelled && setOnline({ word: cardWord, meaning: m }),
+      () => !cancelled && setOnline({ word: cardWord, meaning: null, failed: true }),
+    );
     return () => {
       cancelled = true;
+      // So a word that failed is looked up afresh the next time its card opens.
+      setOnline(null);
     };
     // Only when a new card opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps -- the player and their words change while a card is open
   }, [cardWord]);
 
   const times = cardWord && profile ? (profile.wordBook[cardWord]?.count ?? 0) : 0;
@@ -99,6 +111,11 @@ export function WordCard() {
             {status === "missing" && (
               <p className="text-ink-soft">
                 There’s no meaning saved for this word yet. A grown-up can add one in Grown-ups → Word lists.
+              </p>
+            )}
+            {status === "failed" && (
+              <p className="text-ink-soft">
+                Couldn’t look this word up. Check the internet, then open the card again.
               </p>
             )}
             {meaning && (

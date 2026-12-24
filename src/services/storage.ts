@@ -132,10 +132,13 @@ export function loadData(): AppData {
   return emptyData();
 }
 
-export function saveData(data: AppData): void {
+/** False when this device refused: storage can be full or turned off (private mode). The game keeps working. */
+export function saveData(data: AppData): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Storage can be full or disabled (private mode); the game keeps working.
+    return true;
+  } catch (err) {
+    console.warn("Couldn't save on this device", err);
+    return false;
   }
 }

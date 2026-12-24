@@ -27,7 +27,7 @@ Requires Node 24 (see `.nvmrc`).
 | `npm run dev`           | Start the dev server on port 5520                    |
 | `npm run build`         | Typecheck and build to `dist/`                       |
 | `npm run preview`       | Serve the production build on port 5521              |
-| `npm run lint`          | ESLint, zero warnings allowed                        |
+| `npm run lint`          | Oxlint, shared rules                                 |
 | `npm run format`        | Format everything with Prettier                      |
 | `npm run typecheck`     | TypeScript check                                     |
 | `npm test`              | Unit and component tests (Vitest)                    |
@@ -41,7 +41,7 @@ A pre-commit hook (Husky + lint-staged) lints and formats staged files.
 
 ## Editor setup
 
-Open the folder in VS Code and accept the recommended extensions (ESLint, Prettier, Tailwind CSS, Vitest, Playwright). Format-on-save and ESLint fixes are configured in `.vscode/settings.json`. The Run and Debug panel has "Debug app in Chrome" and "Debug current test file".
+Open the folder in VS Code and accept the recommended extensions (Oxc, Prettier, Tailwind CSS, Vitest, Playwright). Format-on-save and lint fixes are configured in `.vscode/settings.json`. The Run and Debug panel has "Debug app in Chrome" and "Debug current test file".
 
 ## Project layout
 

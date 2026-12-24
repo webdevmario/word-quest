@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, useEffect } from "react";
 
+import { ErrorScreen } from "@/app/ErrorScreen";
 import { NavProvider, useNav } from "@/app/nav";
 import type { Screen } from "@/app/nav";
 import { loadDictionary } from "@/dictionary/dictionary";
@@ -11,6 +12,7 @@ import { SetupScreen } from "@/features/setup/SetupScreen";
 import { FxLayer } from "@/fx/FxLayer";
 import { setMuted } from "@/fx/sound";
 import { setSafeToReload } from "@/services/pwa";
+import { SaveNotice } from "@/components/SaveNotice";
 import { useAppData } from "@/store/appStore";
 
 import type { ComponentType } from "react";
@@ -65,7 +67,8 @@ function Screens() {
   useEffect(() => setMuted(muted), [muted]);
   // Start fetching the word list early so Word Worm and Word Guess are ready.
   useEffect(() => {
-    void loadDictionary().catch(() => undefined);
+    // If it fails here, those games ask again and show what went wrong.
+    loadDictionary().catch(() => undefined);
   }, []);
   // A new version installs only on the home screen, never mid-game.
   useEffect(() => setSafeToReload(screen === "home"), [screen]);
@@ -73,6 +76,7 @@ function Screens() {
   const Current = SCREENS[screen];
   return (
     <>
+      <SaveNotice />
       <AnimatePresence mode="wait">
         <motion.div
           key={screen}
@@ -98,8 +102,10 @@ function Screens() {
 
 export function App() {
   return (
-    <NavProvider>
-      <Screens />
-    </NavProvider>
+    <ErrorScreen>
+      <NavProvider>
+        <Screens />
+      </NavProvider>
+    </ErrorScreen>
   );
 }

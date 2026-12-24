@@ -97,7 +97,8 @@ const POS = new Set<PartOfSpeech>([
 
 /**
  * Asks the free online dictionary (dictionaryapi.dev) for words we have no
- * saved meaning for. Returns null when offline or the word isn't listed.
+ * saved meaning for. Returns null when the word isn't listed, and rejects when
+ * the dictionary can't be reached.
  */
 export async function onlineMeaning(
   word: string,
@@ -105,36 +106,35 @@ export async function onlineMeaning(
 ): Promise<WordMeaning | null> {
   const upper = word.toUpperCase();
   for (const form of baseForms(upper).slice(0, 3)) {
-    try {
-      const res = await fetcher(
-        `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form.toLowerCase())}`,
-      );
-      if (!res.ok) {
-        continue;
-      }
-      const entries = (await res.json()) as OnlineEntry[];
-      for (const entry of entries) {
-        for (const meaning of entry.meanings ?? []) {
-          // Short definitions read best for kids.
-          const def = [...(meaning.definitions ?? [])]
-            .filter((d) => d.definition)
-            .sort((a, b) => (a.definition?.length ?? 0) - (b.definition?.length ?? 0))[0];
-          if (def?.definition) {
-            const pos = meaning.partOfSpeech as PartOfSpeech;
-            return {
-              word: upper,
-              baseWord: form,
-              syllables: null,
-              partOfSpeech: POS.has(pos) ? pos : null,
-              definition: def.definition,
-              example: def.example ?? null,
-              source: "online",
-            };
-          }
+    const res = await fetcher(
+      `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(form.toLowerCase())}`,
+    );
+    if (res.status === 404) {
+      continue;
+    }
+    if (!res.ok) {
+      throw new Error(`The online dictionary answered ${res.status}`);
+    }
+    const entries = (await res.json()) as OnlineEntry[];
+    for (const entry of entries) {
+      for (const meaning of entry.meanings ?? []) {
+        // Short definitions read best for kids.
+        const def = [...(meaning.definitions ?? [])]
+          .filter((d) => d.definition)
+          .sort((a, b) => (a.definition?.length ?? 0) - (b.definition?.length ?? 0))[0];
+        if (def?.definition) {
+          const pos = meaning.partOfSpeech as PartOfSpeech;
+          return {
+            word: upper,
+            baseWord: form,
+            syllables: null,
+            partOfSpeech: POS.has(pos) ? pos : null,
+            definition: def.definition,
+            example: def.example ?? null,
+            source: "online",
+          };
         }
       }
-    } catch {
-      return null;
     }
   }
   return null;

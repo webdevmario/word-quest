@@ -70,7 +70,6 @@ export function ProfileEditor() {
           maxLength={14}
           autoComplete="off"
           // Focus the name box right away for a new player.
-          // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus={!existing}
           onChange={(e) => {
             setName(e.target.value);

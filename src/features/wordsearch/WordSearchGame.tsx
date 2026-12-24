@@ -196,8 +196,9 @@ export function WordSearchGame() {
     }
     setToast({ id: now, word: word.text, isNew: rewards.newWord });
     announce(rewards);
+    // Reading the size in between makes the browser start the bump animation over.
     scope.current?.classList.remove("board-bump");
-    void scope.current?.offsetWidth;
+    scope.current?.getBoundingClientRect();
     scope.current?.classList.add("board-bump");
 
     if (allFound) {
