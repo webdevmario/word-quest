@@ -15,22 +15,22 @@ export interface ParsedList {
  */
 export function parseWordList(text: string): ParsedList {
   const entries: ParsedLine[] = [];
-  const problems: ParsedList['problems'] = [];
+  const problems: ParsedList["problems"] = [];
   const seen = new Set<string>();
 
-  for (const raw of text.split('\n')) {
+  for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) {
       continue;
     }
     const match = /^([^\s:–—-]+)\s*(?:[:–—-]\s*(.*))?$/.exec(line);
-    const word = (match?.[1] ?? '').toUpperCase();
+    const word = (match?.[1] ?? "").toUpperCase();
     if (!/^[A-Z]+$/.test(word)) {
-      problems.push({ line, reason: 'Use letters only, one word per line' });
+      problems.push({ line, reason: "Use letters only, one word per line" });
       continue;
     }
     if (word.length < 3 || word.length > 12) {
-      problems.push({ line, reason: 'Words need 3 to 12 letters' });
+      problems.push({ line, reason: "Words need 3 to 12 letters" });
       continue;
     }
     if (seen.has(word)) {
@@ -50,7 +50,7 @@ export function parseWordSet(text: string): string[] {
       text
         .split(/[\s,]+/)
         .map((w) => w.trim().toUpperCase())
-        .filter((w) => /^[A-Z]{2,15}$/.test(w))
+        .filter((w) => /^[A-Z]{2,15}$/.test(w)),
     ),
   ];
 }

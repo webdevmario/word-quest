@@ -1,28 +1,28 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook } from "@testing-library/react";
 
-import { promptInstall, useInstall } from '@/app/useInstall';
+import { promptInstall, useInstall } from "@/app/useInstall";
 
-function installEvent(outcome: 'accepted' | 'dismissed') {
-  const event = new Event('beforeinstallprompt', { cancelable: true });
+function installEvent(outcome: "accepted" | "dismissed") {
+  const event = new Event("beforeinstallprompt", { cancelable: true });
   const prompt = vi.fn(() => Promise.resolve());
   Object.assign(event, { prompt, userChoice: Promise.resolve({ outcome }) });
   return { event, prompt };
 }
 
-describe('useInstall', () => {
-  it('shows nothing when the browser cannot install', () => {
+describe("useInstall", () => {
+  it("shows nothing when the browser cannot install", () => {
     const { result } = renderHook(() => useInstall());
     expect(result.current).toBeNull();
   });
 
-  it('offers the browser prompt once it is available', async () => {
+  it("offers the browser prompt once it is available", async () => {
     const { result } = renderHook(() => useInstall());
-    const { event, prompt } = installEvent('accepted');
+    const { event, prompt } = installEvent("accepted");
     act(() => {
       window.dispatchEvent(event);
     });
     expect(event.defaultPrevented).toBe(true);
-    expect(result.current).toBe('prompt');
+    expect(result.current).toBe("prompt");
 
     let added = false;
     await act(async () => {
@@ -34,14 +34,14 @@ describe('useInstall', () => {
     expect(result.current).toBeNull();
   });
 
-  it('hides the hint after the app is installed', () => {
+  it("hides the hint after the app is installed", () => {
     const { result } = renderHook(() => useInstall());
     act(() => {
-      window.dispatchEvent(installEvent('dismissed').event);
+      window.dispatchEvent(installEvent("dismissed").event);
     });
-    expect(result.current).toBe('prompt');
+    expect(result.current).toBe("prompt");
     act(() => {
-      window.dispatchEvent(new Event('appinstalled'));
+      window.dispatchEvent(new Event("appinstalled"));
     });
     expect(result.current).toBeNull();
   });

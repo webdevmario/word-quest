@@ -1,12 +1,12 @@
-import { KID_DEFINITIONS } from '@/dictionary/kidDefinitions';
-import { DIFFICULTIES } from '@/game/difficulty';
-import { pick, seededRng } from '@/game/random';
-import type { Rng } from '@/game/random';
-import type { DifficultyKey } from '@/game/types';
+import { KID_DEFINITIONS } from "@/dictionary/kidDefinitions";
+import { DIFFICULTIES } from "@/game/difficulty";
+import { pick, seededRng } from "@/game/random";
+import type { Rng } from "@/game/random";
+import type { DifficultyKey } from "@/game/types";
 
 /** Word Guess: a Wordle-style game with kid-friendly answers and clues. */
 
-export type LetterState = 'correct' | 'present' | 'absent';
+export type LetterState = "correct" | "present" | "absent";
 
 export interface GuessRules {
   length: number;
@@ -30,11 +30,11 @@ export const GUESS_RULES: Record<DifficultyKey, GuessRules> = {
 export function scoreGuess(guess: string, answer: string): LetterState[] {
   const g = guess.toUpperCase();
   const a = answer.toUpperCase();
-  const result: LetterState[] = Array<LetterState>(g.length).fill('absent');
+  const result: LetterState[] = Array<LetterState>(g.length).fill("absent");
   const left = new Map<string, number>();
   for (let i = 0; i < a.length; i++) {
     if (g[i] === a[i]) {
-      result[i] = 'correct';
+      result[i] = "correct";
     } else {
       const ch = a[i] as string;
       left.set(ch, (left.get(ch) ?? 0) + 1);
@@ -42,8 +42,8 @@ export function scoreGuess(guess: string, answer: string): LetterState[] {
   }
   for (let i = 0; i < g.length; i++) {
     const ch = g[i] as string;
-    if (result[i] !== 'correct' && (left.get(ch) ?? 0) > 0) {
-      result[i] = 'present';
+    if (result[i] !== "correct" && (left.get(ch) ?? 0) > 0) {
+      result[i] = "present";
       left.set(ch, (left.get(ch) ?? 0) - 1);
     }
   }
@@ -54,7 +54,7 @@ const RANK: Record<LetterState, number> = { absent: 0, present: 1, correct: 2 };
 
 /** The best thing we know about each letter, for coloring the keyboard. */
 export function keyboardStates(
-  guesses: { word: string; states: LetterState[] }[]
+  guesses: { word: string; states: LetterState[] }[],
 ): Record<string, LetterState> {
   const keys: Record<string, LetterState> = {};
   for (const { word, states } of guesses) {
@@ -72,19 +72,19 @@ export function keyboardStates(
 /** In strict play, explains which revealed hint a guess forgot to use. */
 export function strictProblem(
   guess: string,
-  previous: { word: string; states: LetterState[] }[]
+  previous: { word: string; states: LetterState[] }[],
 ): string | null {
   const g = guess.toUpperCase();
   for (const { word, states } of previous) {
     const w = word.toUpperCase();
     for (let i = 0; i < w.length; i++) {
-      if (states[i] === 'correct' && g[i] !== w[i]) {
+      if (states[i] === "correct" && g[i] !== w[i]) {
         return `Letter ${i + 1} must be ${w[i]}`;
       }
     }
     for (let i = 0; i < w.length; i++) {
       const ch = w[i] as string;
-      if (states[i] === 'present' && !g.includes(ch)) {
+      if (states[i] === "present" && !g.includes(ch)) {
         return `Use the letter ${ch}`;
       }
     }
@@ -99,11 +99,7 @@ export function answerPool(length: number): string[] {
     .sort();
 }
 
-export function randomAnswer(
-  length: number,
-  avoid: string[] = [],
-  rng: Rng = Math.random
-) {
+export function randomAnswer(length: number, avoid: string[] = [], rng: Rng = Math.random) {
   const pool = answerPool(length);
   const fresh = pool.filter((w) => !avoid.includes(w));
   return pick(rng, fresh.length ? fresh : pool);
@@ -112,8 +108,8 @@ export function randomAnswer(
 /** Local date as YYYY-MM-DD, so the daily word changes at the player's midnight. */
 export function todayKey(date = new Date()): string {
   const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -127,11 +123,7 @@ export function dailyAnswer(day: string, length: number): string {
 }
 
 /** Fewer guesses earn more; a clue costs a quarter of the points. */
-export function guessPoints(
-  difficulty: DifficultyKey,
-  guessesUsed: number,
-  usedClue: boolean
-): number {
+export function guessPoints(difficulty: DifficultyKey, guessesUsed: number, usedClue: boolean): number {
   const { length, maxGuesses } = GUESS_RULES[difficulty];
   const base = 20 * length + (maxGuesses - guessesUsed + 1) * 30;
   const total = base * DIFFICULTIES[difficulty].mult;

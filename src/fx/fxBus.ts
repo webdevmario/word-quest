@@ -1,10 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import { burst, GOLD, JEWELS, sparks } from '@/fx/confetti';
-import { buzz } from '@/fx/haptics';
-import { sound } from '@/fx/sound';
-import type { Badge, Title } from '@/game/progression';
-import type { Tier } from '@/game/scoring';
+import { burst, GOLD, JEWELS, sparks } from "@/fx/confetti";
+import { buzz } from "@/fx/haptics";
+import { sound } from "@/fx/sound";
+import type { Badge, Title } from "@/game/progression";
+import type { Tier } from "@/game/scoring";
 
 /**
  * Celebrations are fired from game code and drawn by <FxLayer />. Keeping them
@@ -35,7 +35,7 @@ export interface WordCelebration {
 export interface GameMessage {
   id: number;
   text: string;
-  tone: 'info' | 'warn';
+  tone: "info" | "warn";
 }
 
 /** Points that fly from the word up to the score. */
@@ -75,7 +75,7 @@ export function useFx<T>(select: (s: FxState) => T): T {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => select(state)
+    () => select(state),
   );
 }
 
@@ -95,24 +95,17 @@ function visibleTarget(selector: string): Point | null {
   return null;
 }
 
-function addFlyers(flyers: Omit<Flyer, 'id'>[], lifetime: number) {
+function addFlyers(flyers: Omit<Flyer, "id">[], lifetime: number) {
   const added = flyers.map((f) => ({ ...f, id: nextId++ }));
   set({ flyers: [...state.flyers, ...added] });
   const ids = new Set(added.map((f) => f.id));
-  setTimeout(
-    () => set({ flyers: state.flyers.filter((f) => !ids.has(f.id)) }),
-    lifetime
-  );
+  setTimeout(() => set({ flyers: state.flyers.filter((f) => !ids.has(f.id)) }), lifetime);
 }
 
 let messageTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Shows a short message bubble, e.g. a hint or a fire warning. */
-export function say(
-  text: string,
-  tone: GameMessage['tone'] = 'info',
-  ms = 2800
-) {
+export function say(text: string, tone: GameMessage["tone"] = "info", ms = 2800) {
   clearTimeout(messageTimer);
   const message = { id: nextId++, text, tone };
   set({ message });
@@ -145,7 +138,7 @@ let wordTimer: ReturnType<typeof setTimeout> | undefined;
 /** The big moment: sparks from every tile, banner, score fly-up, sound, buzz. */
 export function celebrate(input: CelebrateInput) {
   const { tiles, tier } = input;
-  const big = tier === 'excellent' || tier === 'superb' || tier === 'legendary';
+  const big = tier === "excellent" || tier === "superb" || tier === "legendary";
   const colors = [input.color, ...GOLD];
   tiles.forEach((rect, i) => {
     setTimeout(() => {
@@ -163,8 +156,8 @@ export function celebrate(input: CelebrateInput) {
             Math.min(first.left, last.left),
             Math.min(first.top, last.top),
             Math.abs(last.left - first.left) + first.width,
-            Math.abs(last.top - first.top) + first.height
-          )
+            Math.abs(last.top - first.top) + first.height,
+          ),
         )
       : centerOf(input.board);
   const center = centerOf(input.compactAt ?? input.board);
@@ -172,13 +165,12 @@ export function celebrate(input: CelebrateInput) {
   if (big) {
     setTimeout(
       () =>
-        burst(
-          centerOf(input.board).x,
-          centerOf(input.board).y,
-          tier === 'legendary' ? 140 : 70,
-          [input.color, ...GOLD, ...JEWELS]
-        ),
-      tiles.length * 40
+        burst(centerOf(input.board).x, centerOf(input.board).y, tier === "legendary" ? 140 : 70, [
+          input.color,
+          ...GOLD,
+          ...JEWELS,
+        ]),
+      tiles.length * 40,
     );
   }
 
@@ -201,10 +193,10 @@ export function celebrate(input: CelebrateInput) {
         set({ word: null });
       }
     },
-    big ? 1900 : 1300
+    big ? 1900 : 1300,
   );
 
-  const to = visibleTarget('[data-score-target]');
+  const to = visibleTarget("[data-score-target]");
   if (to) {
     addFlyers([{ from, to, label: `+${input.points}` }], 1000);
   }
@@ -217,10 +209,7 @@ export function badgeToast(badge: Badge) {
   const toast = { id: nextId++, badge };
   set({ toasts: [...state.toasts, toast] });
   sound.badge();
-  setTimeout(
-    () => set({ toasts: state.toasts.filter((t) => t.id !== toast.id) }),
-    4200
-  );
+  setTimeout(() => set({ toasts: state.toasts.filter((t) => t.id !== toast.id) }), 4200);
 }
 
 /** Shows badges one after another so they don't arrive in a pile. */

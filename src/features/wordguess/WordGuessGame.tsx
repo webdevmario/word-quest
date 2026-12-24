@@ -1,25 +1,25 @@
-import { BookOpen, Volume2 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { BookOpen, Volume2 } from "lucide-react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
-import { useNav } from '@/app/nav';
-import { useCurrentProfile } from '@/app/useCurrentProfile';
-import { GameHud } from '@/components/GameHud';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { localMeaning } from '@/dictionary/lookup';
-import { speak } from '@/dictionary/speech';
-import { useDictionary } from '@/dictionary/useDictionary';
-import { GuessGrid } from '@/features/wordguess/GuessGrid';
-import { GuessKeyboard } from '@/features/wordguess/GuessKeyboard';
-import { rain } from '@/fx/confetti';
-import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
-import { buzz } from '@/fx/haptics';
-import { sound } from '@/fx/sound';
-import type { Badge } from '@/game/progression';
-import type { Tier } from '@/game/scoring';
-import type { DifficultyKey } from '@/game/types';
-import { dailyFor, dailyState, roundOutcome } from '@/game/wordguess/daily';
+import { useNav } from "@/app/nav";
+import { useCurrentProfile } from "@/app/useCurrentProfile";
+import { GameHud } from "@/components/GameHud";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { localMeaning } from "@/dictionary/lookup";
+import { speak } from "@/dictionary/speech";
+import { useDictionary } from "@/dictionary/useDictionary";
+import { GuessGrid } from "@/features/wordguess/GuessGrid";
+import { GuessKeyboard } from "@/features/wordguess/GuessKeyboard";
+import { rain } from "@/fx/confetti";
+import { celebrate, queueBadges, say, titleReveal } from "@/fx/fxBus";
+import { buzz } from "@/fx/haptics";
+import { sound } from "@/fx/sound";
+import type { Badge } from "@/game/progression";
+import type { Tier } from "@/game/scoring";
+import type { DifficultyKey } from "@/game/types";
+import { dailyFor, dailyState, roundOutcome } from "@/game/wordguess/daily";
 import {
   answerPool,
   GUESS_RULES,
@@ -29,21 +29,15 @@ import {
   scoreGuess,
   strictProblem,
   todayKey,
-} from '@/game/wordguess/guess';
-import type { LetterState } from '@/game/wordguess/guess';
-import { recordGuessGame, saveDaily } from '@/store/actions';
-import { useAppData } from '@/store/appStore';
+} from "@/game/wordguess/guess";
+import type { LetterState } from "@/game/wordguess/guess";
+import { recordGuessGame, saveDaily } from "@/store/actions";
+import { useAppData } from "@/store/appStore";
 
 const FLIP_MS = 280;
 const recent: string[] = [];
 
-const TIER_BY_TRIES: Tier[] = [
-  'legendary',
-  'legendary',
-  'superb',
-  'excellent',
-  'great',
-];
+const TIER_BY_TRIES: Tier[] = ["legendary", "legendary", "superb", "excellent", "great"];
 
 interface Round {
   answer: string;
@@ -70,9 +64,7 @@ function practiceRound(difficulty: DifficultyKey): Round {
 /** Window height minus the notch and home bar (the body's safe-area padding). */
 function usableHeight() {
   const style = getComputedStyle(document.body);
-  const insets =
-    (parseFloat(style.paddingTop) || 0) +
-    (parseFloat(style.paddingBottom) || 0);
+  const insets = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
   return window.innerHeight - insets;
 }
 
@@ -82,15 +74,14 @@ export function WordGuessGame() {
   const custom = useAppData((d) => d.custom.definitions);
   const { dict } = useDictionary();
 
-  const difficulty = profile?.prefs.difficulty ?? 'medium';
+  const difficulty = profile?.prefs.difficulty ?? "medium";
 
   // The word of the day picks up where it was left, and once it's done
   // only practice words are left for today.
   const [start] = useState(() => {
     const today = todayKey();
     const daily =
-      profile?.prefs.guessDaily &&
-      dailyState(profile.daily, profile.stats.dailyPlayed, today) !== 'done'
+      profile?.prefs.guessDaily && dailyState(profile.daily, profile.stats.dailyPlayed, today) !== "done"
         ? dailyFor(profile.daily, today, difficulty)
         : null;
     if (!daily) {
@@ -112,7 +103,7 @@ export function WordGuessGame() {
   const [round, setRound] = useState<Round>(start.round);
   const rules = GUESS_RULES[round.difficulty];
   const [guesses, setGuesses] = useState<Guess[]>(start.guesses);
-  const [current, setCurrent] = useState('');
+  const [current, setCurrent] = useState("");
   const [revealRow, setRevealRow] = useState<number | null>(null);
   const [shakeRow, setShakeRow] = useState<number | null>(null);
   const [bounceRow, setBounceRow] = useState<number | null>(null);
@@ -125,31 +116,25 @@ export function WordGuessGame() {
   const [viewportHeight, setViewportHeight] = useState(usableHeight);
   useEffect(() => {
     const onResize = () => setViewportHeight(usableHeight());
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
   const messageTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     if (start.guesses.length > 0) {
-      say('Welcome back! Keep going.', 'info', 2500);
+      say("Welcome back! Keep going.", "info", 2500);
     }
   }, [start]);
 
   const done =
-    result !== null ||
-    guesses.length >= rules.maxGuesses ||
-    guesses.some((g) => g.word === round.answer);
+    result !== null || guesses.length >= rules.maxGuesses || guesses.some((g) => g.word === round.answer);
   const meaning = localMeaning(round.answer, custom);
   // Keys take their colors once the row has flipped, so they don't spoil it.
   const keys = keyboardStates(busy ? guesses.slice(0, -1) : guesses);
   const tileSize = Math.max(
     34,
-    Math.min(
-      64,
-      Math.floor(330 / rules.length),
-      Math.floor((viewportHeight - 330) / rules.maxGuesses) - 6
-    )
+    Math.min(64, Math.floor(330 / rules.length), Math.floor((viewportHeight - 330) / rules.maxGuesses) - 6),
   );
 
   const flash = (text: string) => {
@@ -163,7 +148,7 @@ export function WordGuessGame() {
     setTimeout(() => setShakeRow(null), 450);
     flash(text);
     sound.miss();
-    buzz('miss');
+    buzz("miss");
   };
 
   /** Saves word-of-the-day progress, so leaving can't give a fresh try. */
@@ -184,7 +169,7 @@ export function WordGuessGame() {
     setUsedClue(true);
     saveProgress(
       guesses.map((g) => g.word),
-      true
+      true,
     );
   };
 
@@ -204,12 +189,7 @@ export function WordGuessGame() {
     return { won, tries, points, rewards };
   };
 
-  const finish = ({
-    won,
-    tries,
-    points,
-    rewards,
-  }: NonNullable<ReturnType<typeof record>>) => {
+  const finish = ({ won, tries, points, rewards }: NonNullable<ReturnType<typeof record>>) => {
     queueBadges(rewards.badges, won ? 1400 : 600);
     if (rewards.newTitle) {
       titleReveal(rewards.newTitle, 1800);
@@ -217,41 +197,38 @@ export function WordGuessGame() {
     if (won) {
       setScore((s) => s + points);
       const row = gridRef.current?.querySelectorAll('[role="row"]')[tries - 1];
-      const tiles = [...(row?.querySelectorAll('[role="gridcell"]') ?? [])].map(
-        (el) => el.getBoundingClientRect()
+      const tiles = [...(row?.querySelectorAll('[role="gridcell"]') ?? [])].map((el) =>
+        el.getBoundingClientRect(),
       );
       setBounceRow(tries - 1);
       celebrate({
         word: round.answer,
         points,
-        tier: TIER_BY_TRIES[tries - 1] ?? 'nice',
-        color: '#2eb872',
+        tier: TIER_BY_TRIES[tries - 1] ?? "nice",
+        color: "#2eb872",
         tiles,
         board: gridRef.current?.getBoundingClientRect() ?? new DOMRect(),
         chips: [
-          round.daily ? 'Word of the day' : null,
+          round.daily ? "Word of the day" : null,
           `Solved in ${tries}`,
-          usedClue ? 'Clue used' : null,
+          usedClue ? "Clue used" : null,
         ].filter((c): c is string => !!c),
       });
     } else {
-      say(`So close! The word was ${round.answer}.`, 'info', 3500);
+      say(`So close! The word was ${round.answer}.`, "info", 3500);
     }
-    setTimeout(
-      () => setResult({ won, tries, points, badges: rewards.badges }),
-      won ? 2400 : 1200
-    );
+    setTimeout(() => setResult({ won, tries, points, badges: rewards.badges }), won ? 2400 : 1200);
   };
 
   const submit = () => {
     const word = current;
     if (word.length < rules.length) {
-      reject('Not enough letters');
+      reject("Not enough letters");
       return;
     }
     const known = answerPool(rules.length).includes(word) || dict?.isWord(word);
     if (!known) {
-      reject(dict ? 'Not in the word list' : 'Still opening the dictionary…');
+      reject(dict ? "Not in the word list" : "Still opening the dictionary…");
       return;
     }
     if (rules.strict) {
@@ -269,17 +246,14 @@ export function WordGuessGame() {
     const outcome = roundOutcome(words, round.answer, rules.maxGuesses);
     const recorded = outcome && record(outcome.won, outcome.tries);
     setGuesses(next);
-    setCurrent('');
+    setCurrent("");
     setRevealRow(next.length - 1);
     setBusy(true);
     states.forEach((state, i) =>
       setTimeout(
-        () =>
-          sound.tick(
-            state === 'correct' ? 6 + i : state === 'present' ? 3 + i : i
-          ),
-        i * FLIP_MS + 250
-      )
+        () => sound.tick(state === "correct" ? 6 + i : state === "present" ? 3 + i : i),
+        i * FLIP_MS + 250,
+      ),
     );
     const revealTime = rules.length * FLIP_MS + 350;
     setTimeout(() => {
@@ -287,7 +261,7 @@ export function WordGuessGame() {
       if (recorded) {
         finish(recorded);
       } else if (next.length === 3 && !usedClue) {
-        say('Stuck? Tap “Show clue” for a hint.', 'info', 3000);
+        say("Stuck? Tap “Show clue” for a hint.", "info", 3000);
       }
     }, revealTime);
   };
@@ -296,9 +270,9 @@ export function WordGuessGame() {
     if (done || busy) {
       return;
     }
-    if (key === 'ENTER') {
+    if (key === "ENTER") {
       submit();
-    } else if (key === 'BACK') {
+    } else if (key === "BACK") {
       setCurrent((c) => c.slice(0, -1));
     } else if (/^[A-Z]$/.test(key) && current.length < rules.length) {
       setCurrent((c) => c + key);
@@ -309,30 +283,25 @@ export function WordGuessGame() {
   // Physical keyboards work too.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        document.querySelector('[role="dialog"]')
-      ) {
+      if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('[role="dialog"]')) {
         return;
       }
-      if (e.key === 'Enter') {
-        press('ENTER');
-      } else if (e.key === 'Backspace') {
-        press('BACK');
+      if (e.key === "Enter") {
+        press("ENTER");
+      } else if (e.key === "Backspace") {
+        press("BACK");
       } else if (/^[a-z]$/i.test(e.key)) {
         press(e.key.toUpperCase());
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   });
 
   const playAgain = () => {
     setRound(practiceRound(difficulty));
     setGuesses([]);
-    setCurrent('');
+    setCurrent("");
     setRevealRow(null);
     setBounceRow(null);
     setUsedClue(false);
@@ -354,12 +323,8 @@ export function WordGuessGame() {
     <main className="mx-auto flex min-h-safe max-w-3xl flex-col px-3 pt-3 pb-4 sm:px-4">
       <GameHud
         score={score}
-        onQuit={() => go('setup')}
-        stats={
-          <span className="text-parchment-200">
-            {round.daily ? 'Word of the day' : 'Practice'}
-          </span>
-        }
+        onQuit={() => go("setup")}
+        stats={<span className="text-parchment-200">{round.daily ? "Word of the day" : "Practice"}</span>}
       />
 
       <div className="mt-3 flex items-start justify-center gap-3">
@@ -413,21 +378,19 @@ export function WordGuessGame() {
 
       <Modal
         open={!!result}
-        title={result?.won ? `You got it in ${result.tries}!` : 'Nice try!'}
+        title={result?.won ? `You got it in ${result.tries}!` : "Nice try!"}
         className="text-center"
       >
         {result && (
           <>
-            <p className="mt-1 text-ink-soft">
-              {result.won ? `+${result.points} points` : 'The word was'}
-            </p>
+            <p className="mt-1 text-ink-soft">{result.won ? `+${result.points} points` : "The word was"}</p>
             <div className="mt-3 flex justify-center gap-1">
               {[...round.answer].map((ch, i) => (
                 <span
                   key={i}
                   className="tile size-11 text-2xl"
                   data-found=""
-                  style={{ ['--found' as string]: '#2eb872' }}
+                  style={{ ["--found" as string]: "#2eb872" }}
                 >
                   {ch}
                 </span>
@@ -437,17 +400,12 @@ export function WordGuessGame() {
               <p className="mt-3 rounded-2xl bg-white/60 px-4 py-3 text-left">
                 {meaning.definition}
                 {meaning.example && (
-                  <span className="mt-1 block text-sm text-ink-soft italic">
-                    “{meaning.example}”
-                  </span>
+                  <span className="mt-1 block text-sm text-ink-soft italic">“{meaning.example}”</span>
                 )}
               </p>
             )}
             <div className="mt-3 flex justify-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => speak(round.answer.toLowerCase())}
-              >
+              <Button size="sm" onClick={() => speak(round.answer.toLowerCase())}>
                 <Volume2 className="size-4" aria-hidden /> Say it
               </Button>
               <Button size="sm" onClick={() => openCard(round.answer)}>
@@ -457,9 +415,9 @@ export function WordGuessGame() {
 
             <div className="mt-4 grid grid-cols-3 gap-2">
               {[
-                ['Played', s.guessPlayed],
-                ['Streak', s.guessStreak],
-                ['Best streak', s.guessBestStreak],
+                ["Played", s.guessPlayed],
+                ["Streak", s.guessStreak],
+                ["Best streak", s.guessBestStreak],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-2xl bg-white/60 p-2">
                   <div className="text-xs text-ink-soft">{label}</div>
@@ -467,10 +425,7 @@ export function WordGuessGame() {
                 </div>
               ))}
             </div>
-            <div
-              className="mt-3 text-left"
-              aria-label="Wins by number of guesses"
-            >
+            <div className="mt-3 text-left" aria-label="Wins by number of guesses">
               {Array.from({ length: rules.maxGuesses }, (_, i) => {
                 const n = s.guessDist[i + 1] ?? 0;
                 const mine = result.won && result.tries === i + 1;
@@ -481,7 +436,7 @@ export function WordGuessGame() {
                       className="rounded-md px-2 text-right font-bold text-white"
                       style={{
                         width: `${Math.max(8, (n / maxDist) * 100)}%`,
-                        background: mine ? '#2eb872' : '#8a7560',
+                        background: mine ? "#2eb872" : "#8a7560",
                       }}
                     >
                       {n}
@@ -492,15 +447,11 @@ export function WordGuessGame() {
             </div>
 
             {round.daily && (
-              <p className="mt-4 font-bold text-ink-soft">
-                Come back tomorrow for a new word!
-              </p>
+              <p className="mt-4 font-bold text-ink-soft">Come back tomorrow for a new word!</p>
             )}
 
-            <div
-              className={round.daily ? 'mt-3 flex gap-3' : 'mt-6 flex gap-3'}
-            >
-              <Button className="flex-1 !px-3" onClick={() => go('setup')}>
+            <div className={round.daily ? "mt-3 flex gap-3" : "mt-6 flex gap-3"}>
+              <Button className="flex-1 !px-3" onClick={() => go("setup")}>
                 Change game
               </Button>
               <Button
@@ -513,7 +464,7 @@ export function WordGuessGame() {
                   }
                 }}
               >
-                {round.daily ? 'Practice words' : 'Play another'}
+                {round.daily ? "Practice words" : "Play another"}
               </Button>
             </div>
           </>

@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
-import type { AppData } from '@/game/types';
-import { loadData, saveData } from '@/services/storage';
+import type { AppData } from "@/game/types";
+import { loadData, saveData } from "@/services/storage";
 
 type Listener = () => void;
 

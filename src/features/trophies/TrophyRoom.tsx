@@ -1,21 +1,21 @@
-import clsx from 'clsx';
-import { ArrowLeft } from 'lucide-react';
+import clsx from "clsx";
+import { ArrowLeft } from "lucide-react";
 
-import { useNav } from '@/app/nav';
-import { useCurrentProfile } from '@/app/useCurrentProfile';
-import { formatTime } from '@/components/GameHud';
-import { PlayerBanner } from '@/components/PlayerBanner';
-import { Button } from '@/components/ui/Button';
-import { BADGES, TITLES, titleFor } from '@/game/progression';
-import type { BadgeGroup } from '@/game/progression';
+import { useNav } from "@/app/nav";
+import { useCurrentProfile } from "@/app/useCurrentProfile";
+import { formatTime } from "@/components/GameHud";
+import { PlayerBanner } from "@/components/PlayerBanner";
+import { Button } from "@/components/ui/Button";
+import { BADGES, TITLES, titleFor } from "@/game/progression";
+import type { BadgeGroup } from "@/game/progression";
 
 // A Record so a new badge group can't be left off the shelf.
 const GROUP_LABELS: Record<BadgeGroup, string> = {
-  search: 'Word Search',
-  worm: 'Word Worm',
-  guess: 'Word Guess',
-  learning: 'Learning',
-  milestone: 'Milestones',
+  search: "Word Search",
+  worm: "Word Worm",
+  guess: "Word Guess",
+  learning: "Learning",
+  milestone: "Milestones",
 };
 const GROUPS = Object.entries(GROUP_LABELS) as [BadgeGroup, string][];
 
@@ -30,20 +30,17 @@ export function TrophyRoom() {
   const earned = Object.keys(profile.badges).length;
 
   const tiles: [string, string][] = [
-    [
-      'Words in Word Book',
-      Object.keys(profile.wordBook).length.toLocaleString(),
-    ],
-    ['Word searches finished', s.puzzlesCompleted.toLocaleString()],
-    ['Word Worm words', s.wormWords.toLocaleString()],
-    ['Best Word Worm game', s.wormBestGame.toLocaleString()],
-    ['Longest word', String(Math.max(s.longestWord, s.wormLongest))],
-    ['Fastest puzzle', s.fastest === null ? '—' : formatTime(s.fastest)],
+    ["Words in Word Book", Object.keys(profile.wordBook).length.toLocaleString()],
+    ["Word searches finished", s.puzzlesCompleted.toLocaleString()],
+    ["Word Worm words", s.wormWords.toLocaleString()],
+    ["Best Word Worm game", s.wormBestGame.toLocaleString()],
+    ["Longest word", String(Math.max(s.longestWord, s.wormLongest))],
+    ["Fastest puzzle", s.fastest === null ? "—" : formatTime(s.fastest)],
   ];
 
   return (
     <main className="mx-auto max-w-4xl px-4 pt-4 pb-16">
-      <Button variant="ghost" size="sm" onClick={() => go('setup')}>
+      <Button variant="ghost" size="sm" onClick={() => go("setup")}>
         <ArrowLeft className="size-4" aria-hidden /> Back
       </Button>
       <div className="mt-3">
@@ -54,9 +51,7 @@ export function TrophyRoom() {
         {tiles.map(([label, value]) => (
           <div key={label} className="rounded-2xl bg-black/20 px-4 py-3">
             <dt className="text-sm text-parchment-300">{label}</dt>
-            <dd className="font-display text-3xl font-semibold text-parchment-50 tabular-nums">
-              {value}
-            </dd>
+            <dd className="font-display text-3xl font-semibold text-parchment-50 tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
@@ -71,25 +66,16 @@ export function TrophyRoom() {
               <li
                 key={t.name}
                 className={clsx(
-                  'flex items-center gap-3 rounded-2xl px-4 py-2.5',
-                  here
-                    ? 'paper'
-                    : got
-                      ? 'bg-black/25 text-parchment-100'
-                      : 'text-parchment-300/60'
+                  "flex items-center gap-3 rounded-2xl px-4 py-2.5",
+                  here ? "paper" : got ? "bg-black/25 text-parchment-100" : "text-parchment-300/60",
                 )}
               >
-                <span
-                  className={clsx('text-2xl', !got && 'opacity-40 grayscale')}
-                  aria-hidden
-                >
+                <span className={clsx("text-2xl", !got && "opacity-40 grayscale")} aria-hidden>
                   {t.icon}
                 </span>
-                <span className="flex-1 font-display text-lg font-semibold">
-                  {t.name}
-                </span>
+                <span className="flex-1 font-display text-lg font-semibold">{t.name}</span>
                 <span className="text-sm font-bold">
-                  {here ? 'You are here' : `${t.min.toLocaleString()} points`}
+                  {here ? "You are here" : `${t.min.toLocaleString()} points`}
                 </span>
               </li>
             );
@@ -99,7 +85,7 @@ export function TrophyRoom() {
 
       <section className="mt-10">
         <h2 className="font-display text-2xl text-parchment-100">
-          Badges{' '}
+          Badges{" "}
           <span className="text-lg text-parchment-300">
             {earned} of {BADGES.length}
           </span>
@@ -114,29 +100,23 @@ export function TrophyRoom() {
                   <li
                     key={b.id}
                     className={clsx(
-                      'flex flex-col items-center rounded-2xl p-3 text-center',
-                      at
-                        ? 'paper'
-                        : 'border border-dashed border-parchment-300/25 text-parchment-300'
+                      "flex flex-col items-center rounded-2xl p-3 text-center",
+                      at ? "paper" : "border border-dashed border-parchment-300/25 text-parchment-300",
                     )}
                   >
                     <span
                       className={clsx(
-                        'grid size-14 place-items-center rounded-full text-3xl',
+                        "grid size-14 place-items-center rounded-full text-3xl",
                         at
-                          ? 'bg-gradient-to-b from-gilt-200 to-gilt-500 shadow-md'
-                          : 'bg-black/25 opacity-50 grayscale'
+                          ? "bg-gradient-to-b from-gilt-200 to-gilt-500 shadow-md"
+                          : "bg-black/25 opacity-50 grayscale",
                       )}
                       aria-hidden
                     >
                       {b.icon}
                     </span>
                     <span className="mt-2 font-bold">{b.name}</span>
-                    <span
-                      className={clsx('text-sm', at ? 'text-ink-soft' : '')}
-                    >
-                      {b.description}
-                    </span>
+                    <span className={clsx("text-sm", at ? "text-ink-soft" : "")}>{b.description}</span>
                     {at && (
                       <span className="mt-1 text-xs text-ink-soft">
                         Earned {new Date(at).toLocaleDateString()}

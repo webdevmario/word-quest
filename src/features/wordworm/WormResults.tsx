@@ -1,16 +1,16 @@
-import clsx from 'clsx';
-import { BookOpen } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useEffect } from 'react';
+import clsx from "clsx";
+import { BookOpen } from "lucide-react";
+import { motion } from "motion/react";
+import { useEffect } from "react";
 
-import { useNav } from '@/app/nav';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { localMeaning } from '@/dictionary/lookup';
-import { rain } from '@/fx/confetti';
-import { sound } from '@/fx/sound';
-import type { Badge } from '@/game/progression';
-import { useAppData } from '@/store/appStore';
+import { useNav } from "@/app/nav";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { localMeaning } from "@/dictionary/lookup";
+import { rain } from "@/fx/confetti";
+import { sound } from "@/fx/sound";
+import type { Badge } from "@/game/progression";
+import { useAppData } from "@/store/appStore";
 
 /** A word made during one Word Worm game. */
 export interface WormWord {
@@ -25,7 +25,7 @@ export interface WormWord {
 const RECAP_SIZE = 5;
 
 export interface WormResultsData {
-  reason: 'fire' | 'finished';
+  reason: "fire" | "finished";
   score: number;
   words: WormWord[];
   bestWord: { word: string; points: number } | null;
@@ -49,9 +49,7 @@ export function WormResults({
     }
   }, [data]);
 
-  const longest =
-    data?.words.reduce((a, w) => (w.word.length > a.length ? w.word : a), '') ??
-    '';
+  const longest = data?.words.reduce((a, w) => (w.word.length > a.length ? w.word : a), "") ?? "";
   // Meanings wait for the end of the game, so play stays quick.
   const recap = [...(data?.words ?? [])]
     .sort((a, b) => b.points - a.points || b.word.length - a.word.length)
@@ -60,25 +58,21 @@ export function WormResults({
   return (
     <Modal
       open={!!data}
-      title={
-        data?.reason === 'fire'
-          ? 'The fire reached the shelf!'
-          : 'Great reading!'
-      }
+      title={data?.reason === "fire" ? "The fire reached the shelf!" : "Great reading!"}
       className="text-center"
     >
       {data && (
         <>
           <p className="mt-1 text-ink-soft">
-            {data.reason === 'fire'
-              ? 'Use burning tiles in words to put them out before they reach the bottom.'
-              : 'Here’s how your game went.'}
+            {data.reason === "fire"
+              ? "Use burning tiles in words to put them out before they reach the bottom."
+              : "Here’s how your game went."}
           </p>
           <motion.p
             className="mt-4 font-display text-6xl font-semibold tabular-nums"
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 14 }}
+            transition={{ type: "spring", stiffness: 260, damping: 14 }}
           >
             {data.score.toLocaleString()}
           </motion.p>
@@ -92,15 +86,15 @@ export function WormResults({
               <dt className="text-xs text-ink-soft">Longest</dt>
               <dd
                 className={clsx(
-                  'truncate font-bold',
+                  "truncate font-bold",
                   longest.length > 7
-                    ? 'text-sm leading-7'
+                    ? "text-sm leading-7"
                     : longest.length > 5
-                      ? 'text-base leading-7'
-                      : 'text-xl'
+                      ? "text-base leading-7"
+                      : "text-xl",
                 )}
               >
-                {longest || '—'}
+                {longest || "—"}
               </dd>
             </div>
             <div className="rounded-2xl bg-white/60 p-2">
@@ -110,9 +104,7 @@ export function WormResults({
           </dl>
           {recap.length > 0 && (
             <section className="mt-5 text-left">
-              <h3 className="font-display text-lg font-semibold">
-                Your best words
-              </h3>
+              <h3 className="font-display text-lg font-semibold">Your best words</h3>
               <ul className="mt-2 flex flex-col gap-2">
                 {recap.map((w, i) => (
                   <motion.li
@@ -127,7 +119,7 @@ export function WormResults({
               </ul>
               <p className="mt-2 text-center text-sm text-ink-soft">
                 {data.words.length === 1
-                  ? 'Your word is in your Word Book.'
+                  ? "Your word is in your Word Book."
                   : `All ${data.words.length} words are in your Word Book.`}
               </p>
             </section>
@@ -145,11 +137,7 @@ export function WormResults({
             <Button className="flex-1 !px-3" onClick={onChangeGame}>
               Change game
             </Button>
-            <Button
-              variant="gilt"
-              className="flex-1 !px-3"
-              onClick={onPlayAgain}
-            >
+            <Button variant="gilt" className="flex-1 !px-3" onClick={onPlayAgain}>
               Play again
             </Button>
           </div>
@@ -177,23 +165,17 @@ function RecapWord({ item }: { item: WormWord }) {
             {item.word.charAt(0) + item.word.slice(1).toLowerCase()}
           </span>
           {item.isBonus && (
-            <span className="rounded-full bg-gilt-300 px-2 text-xs font-bold text-ink">
-              Bonus word
-            </span>
+            <span className="rounded-full bg-gilt-300 px-2 text-xs font-bold text-ink">Bonus word</span>
           )}
           {item.isNew && (
-            <span className="rounded-full bg-emerald px-2 text-xs font-bold text-white">
-              New
-            </span>
+            <span className="rounded-full bg-emerald px-2 text-xs font-bold text-white">New</span>
           )}
         </span>
         <span className="line-clamp-2 block text-sm text-ink-soft">
-          {meaning ? meaning.definition : 'Tap to see what it means.'}
+          {meaning ? meaning.definition : "Tap to see what it means."}
         </span>
       </span>
-      <span className="shrink-0 font-bold text-emerald tabular-nums">
-        +{item.points.toLocaleString()}
-      </span>
+      <span className="shrink-0 font-bold text-emerald tabular-nums">+{item.points.toLocaleString()}</span>
     </button>
   );
 }

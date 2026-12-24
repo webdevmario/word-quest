@@ -1,4 +1,4 @@
-import type { Profile, Stats } from '@/game/types';
+import type { Profile, Stats } from "@/game/types";
 
 export interface Title {
   min: number;
@@ -7,14 +7,14 @@ export interface Title {
 }
 
 export const TITLES: Title[] = [
-  { min: 0, name: 'Word Hatchling', icon: '🐣' },
-  { min: 200, name: 'Letter Scout', icon: '🔎' },
-  { min: 600, name: 'Page Turner', icon: '📖' },
-  { min: 1500, name: 'Word Explorer', icon: '🧭' },
-  { min: 3000, name: 'Bookworm', icon: '🐛' },
-  { min: 6000, name: 'Word Wizard', icon: '🧙' },
-  { min: 10000, name: 'Grand Librarian', icon: '🦉' },
-  { min: 20000, name: 'Word Legend', icon: '🐉' },
+  { min: 0, name: "Word Hatchling", icon: "🐣" },
+  { min: 200, name: "Letter Scout", icon: "🔎" },
+  { min: 600, name: "Page Turner", icon: "📖" },
+  { min: 1500, name: "Word Explorer", icon: "🧭" },
+  { min: 3000, name: "Bookworm", icon: "🐛" },
+  { min: 6000, name: "Word Wizard", icon: "🧙" },
+  { min: 10000, name: "Grand Librarian", icon: "🦉" },
+  { min: 20000, name: "Word Legend", icon: "🐉" },
 ];
 
 export function titleFor(points: number): Title {
@@ -35,7 +35,7 @@ export function titleProgress(points: number): number {
   return (points - current.min) / (next.min - current.min);
 }
 
-export type BadgeGroup = 'search' | 'worm' | 'guess' | 'learning' | 'milestone';
+export type BadgeGroup = "search" | "worm" | "guess" | "learning" | "milestone";
 
 export interface Badge {
   id: string;

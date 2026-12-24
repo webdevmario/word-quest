@@ -1,43 +1,33 @@
-import clsx from 'clsx';
-import { Check, Lightbulb } from 'lucide-react';
-import { stagger, useAnimate } from 'motion/react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import clsx from "clsx";
+import { Check, Lightbulb } from "lucide-react";
+import { stagger, useAnimate } from "motion/react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import { useNav } from '@/app/nav';
-import { useCurrentProfile } from '@/app/useCurrentProfile';
-import { GameHud, Timer } from '@/components/GameHud';
-import { Button } from '@/components/ui/Button';
-import { Modal } from '@/components/ui/Modal';
-import { speak } from '@/dictionary/speech';
-import { WordToast } from '@/features/learn/WordToast';
-import type { ToastWord } from '@/features/learn/WordToast';
-import { PuzzleResults } from '@/features/wordsearch/PuzzleResults';
-import type { ResultsData } from '@/features/wordsearch/PuzzleResults';
-import { celebrate, queueBadges, say, titleReveal } from '@/fx/fxBus';
-import { buzz } from '@/fx/haptics';
-import { sound } from '@/fx/sound';
-import { FOUND_COLORS, GOLDEN_COLOR } from '@/game/appearance';
-import { themeInfo, themeWords } from '@/game/catalog';
-import { DIFFICULTIES } from '@/game/difficulty';
-import { celebrationTier, comboBonus, SCORING } from '@/game/scoring';
-import {
-  generatePuzzle,
-  isBackwards,
-  isDiagonal,
-} from '@/game/wordsearch/generator';
-import type { Cell, PlacedWord, Puzzle } from '@/game/wordsearch/generator';
-import {
-  isAligned,
-  lineCells,
-  matchWord,
-  sameCell,
-  snapEnd,
-} from '@/game/wordsearch/selection';
-import { completePuzzle, recordSearchWord } from '@/store/actions';
-import type { Rewards } from '@/store/actions';
-import { getData, useAppData } from '@/store/appStore';
+import { useNav } from "@/app/nav";
+import { useCurrentProfile } from "@/app/useCurrentProfile";
+import { GameHud, Timer } from "@/components/GameHud";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { speak } from "@/dictionary/speech";
+import { WordToast } from "@/features/learn/WordToast";
+import type { ToastWord } from "@/features/learn/WordToast";
+import { PuzzleResults } from "@/features/wordsearch/PuzzleResults";
+import type { ResultsData } from "@/features/wordsearch/PuzzleResults";
+import { celebrate, queueBadges, say, titleReveal } from "@/fx/fxBus";
+import { buzz } from "@/fx/haptics";
+import { sound } from "@/fx/sound";
+import { FOUND_COLORS, GOLDEN_COLOR } from "@/game/appearance";
+import { themeInfo, themeWords } from "@/game/catalog";
+import { DIFFICULTIES } from "@/game/difficulty";
+import { celebrationTier, comboBonus, SCORING } from "@/game/scoring";
+import { generatePuzzle, isBackwards, isDiagonal } from "@/game/wordsearch/generator";
+import type { Cell, PlacedWord, Puzzle } from "@/game/wordsearch/generator";
+import { isAligned, lineCells, matchWord, sameCell, snapEnd } from "@/game/wordsearch/selection";
+import { completePuzzle, recordSearchWord } from "@/store/actions";
+import type { Rewards } from "@/store/actions";
+import { getData, useAppData } from "@/store/appStore";
 
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 const key = ([r, c]: Cell) => `${r}-${c}`;
 
@@ -75,18 +65,12 @@ export function WordSearchGame() {
 
   const makePuzzle = useCallback(() => {
     const prefs = getData().profiles.find((p) => p.id === profile?.id)?.prefs;
-    const theme = prefs?.theme ?? 'animals';
-    return generatePuzzle(
-      themeWords(theme, custom),
-      prefs?.difficulty ?? 'easy',
-      theme
-    );
+    const theme = prefs?.theme ?? "animals";
+    return generatePuzzle(themeWords(theme, custom), prefs?.difficulty ?? "easy", theme);
   }, [profile?.id, custom]);
 
   const [game, setGame] = useState(() => newGame(makePuzzle()));
-  const [selection, setSelection] = useState<{ start: Cell; end: Cell } | null>(
-    null
-  );
+  const [selection, setSelection] = useState<{ start: Cell; end: Cell } | null>(null);
   const [tapStart, setTapStart] = useState<Cell | null>(null);
   const [hintCell, setHintCell] = useState<string | null>(null);
   const [shake, setShake] = useState<Cell[]>([]);
@@ -136,7 +120,7 @@ export function WordSearchGame() {
   const tickTo = (length: number) => {
     if (length > lastTicks.current) {
       sound.tick(length - 1);
-      buzz('tap');
+      buzz("tap");
     }
     lastTicks.current = length;
   };
@@ -148,14 +132,13 @@ export function WordSearchGame() {
     void animate(
       els,
       { rotateY: [0, 360], scale: [1, 1.35, 1] },
-      { duration: 0.75, delay: stagger(0.05), ease: [0.2, 0.8, 0.3, 1.1] }
+      { duration: 0.75, delay: stagger(0.05), ease: [0.2, 0.8, 0.3, 1.1] },
     );
   };
 
   const onFound = (word: PlacedWord, cells: Cell[]) => {
     const now = Date.now();
-    const combo =
-      now - game.lastFindAt < SCORING.comboWindowMs ? game.combo + 1 : 1;
+    const combo = now - game.lastFindAt < SCORING.comboWindowMs ? game.combo + 1 : 1;
     const hinted = game.hinted.has(word.text);
     const base = hinted ? Math.ceil(word.value / 2) : word.value;
     const points = base + comboBonus(combo, puzzle.mult);
@@ -189,16 +172,12 @@ export function WordSearchGame() {
     // The big moment.
     flipTiles(cells);
     const tiles = cells
-      .map((c) =>
-        scope.current
-          ?.querySelector(`[data-cell="${key(c)}"]`)
-          ?.getBoundingClientRect()
-      )
+      .map((c) => scope.current?.querySelector(`[data-cell="${key(c)}"]`)?.getBoundingClientRect())
       .filter((r): r is DOMRect => !!r);
     const chips = [
-      word.golden ? 'Golden word ×2' : null,
+      word.golden ? "Golden word ×2" : null,
       combo >= 2 ? `Combo ×${combo}` : null,
-      hinted ? 'Hint used' : null,
+      hinted ? "Hint used" : null,
     ].filter((c): c is string => !!c);
     celebrate({
       word: word.text,
@@ -217,9 +196,9 @@ export function WordSearchGame() {
     }
     setToast({ id: now, word: word.text, isNew: rewards.newWord });
     announce(rewards);
-    scope.current?.classList.remove('board-bump');
+    scope.current?.classList.remove("board-bump");
     void scope.current?.offsetWidth;
-    scope.current?.classList.add('board-bump');
+    scope.current?.classList.add("board-bump");
 
     if (allFound) {
       const seconds = Math.floor((now - game.startedAt) / 1000);
@@ -244,26 +223,21 @@ export function WordSearchGame() {
           });
           queueBadges(done.badges, 1200);
         },
-        rewards.newTitle ? 5200 : 2000
+        rewards.newTitle ? 5200 : 2000,
       );
     }
   };
 
   const tryCells = (a: Cell, b: Cell) => {
     const cells = lineCells(a, b);
-    const word = matchWord(
-      puzzle.grid,
-      cells,
-      puzzle.words,
-      new Set(game.found.keys())
-    );
+    const word = matchWord(puzzle.grid, cells, puzzle.words, new Set(game.found.keys()));
     if (word) {
       onFound(word, cells);
     } else if (cells.length > 1) {
       setShake(cells);
       setTimeout(() => setShake([]), 400);
       sound.miss();
-      buzz('miss');
+      buzz("miss");
     }
   };
 
@@ -305,11 +279,7 @@ export function WordSearchGame() {
     if (!sameCell(start, end)) {
       setTapStart(null);
       tryCells(start, end);
-    } else if (
-      tapStart &&
-      !sameCell(tapStart, start) &&
-      isAligned(tapStart, start)
-    ) {
+    } else if (tapStart && !sameCell(tapStart, start) && isAligned(tapStart, start)) {
       // Tap-tap mode for little fingers: first letter, then last letter.
       setTapStart(null);
       tryCells(tapStart, start);
@@ -335,7 +305,7 @@ export function WordSearchGame() {
     setHintCell(key(word.cells[0] as Cell));
     setTimeout(() => setHintCell(null), 2800);
     sound.tap();
-    say(`Look for the ${word.text[0]} that starts ${word.text}!`, 'info', 3000);
+    say(`Look for the ${word.text[0]} that starts ${word.text}!`, "info", 3000);
   };
 
   const playAgain = () => {
@@ -350,9 +320,7 @@ export function WordSearchGame() {
     <main className="mx-auto max-w-6xl px-3 pt-3 pb-24 sm:px-4">
       <GameHud
         score={game.score}
-        onQuit={() =>
-          game.found.size && !finished ? setConfirmQuit(true) : go('setup')
-        }
+        onQuit={() => (game.found.size && !finished ? setConfirmQuit(true) : go("setup"))}
         stats={
           <>
             <span className="text-parchment-200">
@@ -364,12 +332,7 @@ export function WordSearchGame() {
           </>
         }
         actions={
-          <Button
-            variant="wood"
-            size="sm"
-            onClick={giveHint}
-            disabled={finished}
-          >
+          <Button variant="wood" size="sm" onClick={giveHint} disabled={finished}>
             <Lightbulb className="size-5" aria-hidden />
             <span className="hidden sm:inline">Hint</span>
           </Button>
@@ -384,8 +347,8 @@ export function WordSearchGame() {
             aria-label={`Word search, ${puzzle.size} by ${puzzle.size}`}
             className="grid touch-none gap-[3px] select-none [--board:min(calc(100vw-48px),calc(100dvh-230px-var(--safe-top)-var(--safe-bottom)),600px)] lg:[--board:min(calc(100dvh-140px-var(--safe-top)-var(--safe-bottom)),620px)]"
             style={{
-              width: 'var(--board)',
-              height: 'var(--board)',
+              width: "var(--board)",
+              height: "var(--board)",
               gridTemplateColumns: `repeat(${puzzle.size}, 1fr)`,
               perspective: 700,
             }}
@@ -403,19 +366,16 @@ export function WordSearchGame() {
                     key={k}
                     role="gridcell"
                     data-cell={k}
-                    className={clsx(
-                      'tile',
-                      shake.some((s) => key(s) === k) && 'shake'
-                    )}
-                    data-selected={selected.has(k) ? 'true' : undefined}
-                    data-found={color && !selected.has(k) ? '' : undefined}
-                    data-hint={hintCell === k ? 'true' : undefined}
-                    style={{ fontSize, ['--found' as string]: color }}
+                    className={clsx("tile", shake.some((s) => key(s) === k) && "shake")}
+                    data-selected={selected.has(k) ? "true" : undefined}
+                    data-found={color && !selected.has(k) ? "" : undefined}
+                    data-hint={hintCell === k ? "true" : undefined}
+                    style={{ fontSize, ["--found" as string]: color }}
                   >
                     {ch}
                   </div>
                 );
-              })
+              }),
             )}
           </div>
         </div>
@@ -439,12 +399,10 @@ export function WordSearchGame() {
                       type="button"
                       onClick={() => openCard(w.text)}
                       className={clsx(
-                        'flex w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left font-bold tracking-wide transition',
-                        found
-                          ? 'bg-black/25'
-                          : 'bg-parchment-100 text-ink hover:bg-parchment-50'
+                        "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left font-bold tracking-wide transition",
+                        found ? "bg-black/25" : "bg-parchment-100 text-ink hover:bg-parchment-50",
                       )}
-                      aria-label={`${w.text}${found ? ', found' : ''}. Open word card`}
+                      aria-label={`${w.text}${found ? ", found" : ""}. Open word card`}
                     >
                       <span className="flex items-center gap-2">
                         {found && (
@@ -454,26 +412,17 @@ export function WordSearchGame() {
                             aria-hidden
                           />
                         )}
-                        <span
-                          className={clsx(
-                            found &&
-                              'text-parchment-300 line-through decoration-2'
-                          )}
-                        >
+                        <span className={clsx(found && "text-parchment-300 line-through decoration-2")}>
                           {w.text}
                         </span>
                       </span>
-                      {found && (
-                        <Check className="size-4 text-emerald" aria-hidden />
-                      )}
+                      {found && <Check className="size-4 text-emerald" aria-hidden />}
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <p className="mt-3 text-xs text-parchment-300">
-              Tap a word to hear it and learn what it means.
-            </p>
+            <p className="mt-3 text-xs text-parchment-300">Tap a word to hear it and learn what it means.</p>
           </div>
         </aside>
       </div>
@@ -484,22 +433,16 @@ export function WordSearchGame() {
         data={results}
         profile={profile}
         onPlayAgain={playAgain}
-        onChangeGame={() => go('setup')}
+        onChangeGame={() => go("setup")}
       />
 
-      <Modal
-        open={confirmQuit}
-        onClose={() => setConfirmQuit(false)}
-        title="Leave this puzzle?"
-      >
-        <p className="mt-2 text-ink-soft">
-          You keep the points you already earned.
-        </p>
+      <Modal open={confirmQuit} onClose={() => setConfirmQuit(false)} title="Leave this puzzle?">
+        <p className="mt-2 text-ink-soft">You keep the points you already earned.</p>
         <div className="mt-6 flex gap-3">
           <Button className="flex-1" onClick={() => setConfirmQuit(false)}>
             Keep playing
           </Button>
-          <Button variant="gilt" className="flex-1" onClick={() => go('setup')}>
+          <Button variant="gilt" className="flex-1" onClick={() => go("setup")}>
             Leave puzzle
           </Button>
         </div>

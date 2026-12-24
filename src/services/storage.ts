@@ -1,4 +1,4 @@
-import { defaultStats } from '@/game/progression';
+import { defaultStats } from "@/game/progression";
 import type {
   AppData,
   CustomWordData,
@@ -7,15 +7,15 @@ import type {
   GameMode,
   Profile,
   Settings,
-} from '@/game/types';
+} from "@/game/types";
 
 /** The only module that touches localStorage. */
 
-export const STORAGE_KEY = 'wq_data_v2';
+export const STORAGE_KEY = "wq_data_v2";
 /** Key used by the original single-file prototype. */
-export const LEGACY_KEY = 'wordquest.v1';
+export const LEGACY_KEY = "wordquest.v1";
 
-const LEVELS: DifficultyKey[] = ['easy', 'medium', 'hard', 'expert'];
+const LEVELS: DifficultyKey[] = ["easy", "medium", "hard", "expert"];
 
 export const emptyCustom = (): CustomWordData => ({
   lists: [],
@@ -37,14 +37,13 @@ export const emptyData = (): AppData => ({
 });
 
 type Loose = Record<string, unknown>;
-const isObject = (v: unknown): v is Loose =>
-  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObject = (v: unknown): v is Loose => typeof v === "object" && v !== null && !Array.isArray(v);
 
 function normalizeDaily(raw: unknown): DailyRound | null {
   if (
     !isObject(raw) ||
-    typeof raw.day !== 'string' ||
-    typeof raw.answer !== 'string' ||
+    typeof raw.day !== "string" ||
+    typeof raw.answer !== "string" ||
     !LEVELS.includes(raw.difficulty as DifficultyKey)
   ) {
     return null;
@@ -56,9 +55,7 @@ function normalizeDaily(raw: unknown): DailyRound | null {
     day: raw.day,
     difficulty: raw.difficulty as DifficultyKey,
     answer: raw.answer,
-    guesses: Array.isArray(raw.guesses)
-      ? raw.guesses.filter((g): g is string => typeof g === 'string')
-      : [],
+    guesses: Array.isArray(raw.guesses) ? raw.guesses.filter((g): g is string => typeof g === "string") : [],
     usedClue: raw.usedClue === true,
     result,
   };
@@ -69,14 +66,13 @@ export function normalizeProfile(raw: Loose): Profile {
   const prefs = isObject(raw.prefs) ? raw.prefs : {};
   const difficulty = LEVELS.includes(prefs.difficulty as DifficultyKey)
     ? (prefs.difficulty as DifficultyKey)
-    : 'easy';
-  const mode: GameMode =
-    prefs.mode === 'worm' || prefs.mode === 'guess' ? prefs.mode : 'search';
+    : "easy";
+  const mode: GameMode = prefs.mode === "worm" || prefs.mode === "guess" ? prefs.mode : "search";
   return {
     id: String(raw.id ?? `p${Date.now().toString(36)}`),
-    name: String(raw.name ?? 'Player'),
-    avatar: String(raw.avatar ?? '🦊'),
-    color: String(raw.color ?? '#1F7A55'),
+    name: String(raw.name ?? "Player"),
+    avatar: String(raw.avatar ?? "🦊"),
+    color: String(raw.color ?? "#1F7A55"),
     createdAt: Number(raw.createdAt ?? Date.now()),
     points: Number(raw.points ?? 0),
     stats: { ...defaultStats(), ...(isObject(raw.stats) ? raw.stats : {}) },
@@ -84,12 +80,10 @@ export function normalizeProfile(raw: Loose): Profile {
     prefs: {
       mode,
       difficulty,
-      theme: typeof prefs.theme === 'string' ? prefs.theme : 'animals',
+      theme: typeof prefs.theme === "string" ? prefs.theme : "animals",
       guessDaily: prefs.guessDaily !== false,
     },
-    wordBook: isObject(raw.wordBook)
-      ? (raw.wordBook as Profile['wordBook'])
-      : {},
+    wordBook: isObject(raw.wordBook) ? (raw.wordBook as Profile["wordBook"]) : {},
     daily: normalizeDaily(raw.daily),
   };
 }
@@ -101,9 +95,7 @@ export function normalizeData(raw: unknown): AppData {
   const custom = isObject(raw.custom) ? raw.custom : {};
   return {
     version: 2,
-    profiles: Array.isArray(raw.profiles)
-      ? raw.profiles.filter(isObject).map(normalizeProfile)
-      : [],
+    profiles: Array.isArray(raw.profiles) ? raw.profiles.filter(isObject).map(normalizeProfile) : [],
     settings: {
       ...defaultSettings(),
       ...(isObject(raw.settings) ? raw.settings : {}),

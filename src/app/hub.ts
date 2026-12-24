@@ -4,7 +4,7 @@
  * the hub has no browser back button, so the home screen links back to it, and
  * "Add to home screen" is hidden (the hub is the one icon on the iPad).
  */
-export const HUB_PATH = '/word-quest/';
+export const HUB_PATH = "/word-quest/";
 
 export function inHub(pathname = window.location.pathname): boolean {
   return pathname.startsWith(HUB_PATH);

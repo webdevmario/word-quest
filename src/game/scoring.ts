@@ -36,29 +36,29 @@ export function comboBonus(combo: number, mult: number): number {
   return combo >= 2 ? Math.round(SCORING.comboStep * (combo - 1) * mult) : 0;
 }
 
-export type Tier = 'nice' | 'great' | 'excellent' | 'superb' | 'legendary';
+export type Tier = "nice" | "great" | "excellent" | "superb" | "legendary";
 
 export const TIER_LABELS: Record<Tier, string> = {
-  nice: 'Nice!',
-  great: 'Great!',
-  excellent: 'Excellent!',
-  superb: 'Superb!',
-  legendary: 'Legendary!',
+  nice: "Nice!",
+  great: "Great!",
+  excellent: "Excellent!",
+  superb: "Superb!",
+  legendary: "Legendary!",
 };
 
 /** How big the celebration should be, from word length and points. */
 export function celebrationTier(length: number, points: number): Tier {
   if (length >= 8 || points >= 400) {
-    return 'legendary';
+    return "legendary";
   }
   if (length >= 7 || points >= 250) {
-    return 'superb';
+    return "superb";
   }
   if (length >= 6 || points >= 150) {
-    return 'excellent';
+    return "excellent";
   }
   if (length >= 5 || points >= 80) {
-    return 'great';
+    return "great";
   }
-  return 'nice';
+  return "nice";
 }

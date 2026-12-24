@@ -1,6 +1,6 @@
-import { pick, shuffle } from '@/game/random';
-import type { Rng } from '@/game/random';
-import { SCORING, lengthMultiplier, letterValue } from '@/game/scoring';
+import { pick, shuffle } from "@/game/random";
+import type { Rng } from "@/game/random";
+import { SCORING, lengthMultiplier, letterValue } from "@/game/scoring";
 
 /**
  * Word Worm board: columns of tiles where odd columns sit half a tile lower,
@@ -11,7 +11,7 @@ import { SCORING, lengthMultiplier, letterValue } from '@/game/scoring';
 export const BOARD_COLS = 7;
 export const BOARD_ROWS = 8;
 
-export type GemType = 'emerald' | 'amber' | 'sapphire' | 'diamond' | 'crystal';
+export type GemType = "emerald" | "amber" | "sapphire" | "diamond" | "crystal";
 
 export const GEM_MULTIPLIER: Record<GemType, number> = {
   emerald: 1.5,
@@ -56,7 +56,7 @@ export interface TurnResult {
   gameOver: boolean;
 }
 
-const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
+const VOWELS = new Set(["A", "E", "I", "O", "U"]);
 
 /** Relative letter weights, tuned so boards are playable for kids. */
 const CONSONANT_WEIGHTS: [string, number][] = [
@@ -90,17 +90,13 @@ export function drawLetter(rng: Rng, vowelRatio: number): string {
   if (vowelRatio > 0.48) {
     return weighted(rng, CONSONANT_WEIGHTS);
   }
-  return rng() < 0.38
-    ? weighted(rng, VOWEL_WEIGHTS)
-    : weighted(rng, CONSONANT_WEIGHTS);
+  return rng() < 0.38 ? weighted(rng, VOWEL_WEIGHTS) : weighted(rng, CONSONANT_WEIGHTS);
 }
 
 const allTiles = (board: Board) => board.columns.flat();
 
 function vowelRatio(tiles: Tile[]): number {
-  return tiles.length
-    ? tiles.filter((t) => isVowel(t.letter)).length / tiles.length
-    : 0.38;
+  return tiles.length ? tiles.filter((t) => isVowel(t.letter)).length / tiles.length : 0.38;
 }
 
 function cloneBoard(board: Board): Board {
@@ -119,11 +115,7 @@ function newTile(board: Board, rng: Rng): Tile {
   };
 }
 
-export function createBoard(
-  rng: Rng = Math.random,
-  cols = BOARD_COLS,
-  rows = BOARD_ROWS
-): Board {
+export function createBoard(rng: Rng = Math.random, cols = BOARD_COLS, rows = BOARD_ROWS): Board {
   const board: Board = { cols, rows, columns: [], nextId: 1 };
   for (let c = 0; c < cols; c++) {
     board.columns.push([]);
@@ -136,8 +128,7 @@ export function createBoard(
   return board;
 }
 
-export const tileAt = (board: Board, { c, r }: Pos): Tile | undefined =>
-  board.columns[c]?.[r];
+export const tileAt = (board: Board, { c, r }: Pos): Tile | undefined => board.columns[c]?.[r];
 
 /** Neighbors with odd columns shifted half a tile down. */
 export function neighbors(board: Board, { c, r }: Pos): Pos[] {
@@ -150,9 +141,7 @@ export function neighbors(board: Board, { c, r }: Pos): Pos[] {
       { c: c + 1, r: sr },
     ]),
   ];
-  return candidates.filter(
-    (p) => p.c >= 0 && p.c < board.cols && p.r >= 0 && p.r < board.rows
-  );
+  return candidates.filter((p) => p.c >= 0 && p.c < board.cols && p.r >= 0 && p.r < board.rows);
 }
 
 export const samePos = (a: Pos, b: Pos) => a.c === b.c && a.r === b.r;
@@ -163,7 +152,7 @@ export function isAdjacent(board: Board, a: Pos, b: Pos): boolean {
 
 /** The word spelled by a path, e.g. ['QU','I','T'] → 'QUIT'. */
 export function pathWord(board: Board, path: Pos[]): string {
-  return path.map((p) => tileAt(board, p)?.letter ?? '').join('');
+  return path.map((p) => tileAt(board, p)?.letter ?? "").join("");
 }
 
 /**
@@ -174,9 +163,7 @@ export function pathWord(board: Board, path: Pos[]): string {
 export function toggleInPath(board: Board, path: Pos[], pos: Pos): Pos[] {
   const index = path.findIndex((p) => samePos(p, pos));
   if (index >= 0) {
-    return index === path.length - 1
-      ? path.slice(0, -1)
-      : path.slice(0, index + 1);
+    return index === path.length - 1 ? path.slice(0, -1) : path.slice(0, index + 1);
   }
   const last = path[path.length - 1];
   if (!last || isAdjacent(board, last, pos)) {
@@ -187,19 +174,19 @@ export function toggleInPath(board: Board, path: Pos[], pos: Pos): Pos[] {
 
 export function gemForLength(letters: number): GemType | null {
   if (letters >= 9) {
-    return 'crystal';
+    return "crystal";
   }
   if (letters >= 8) {
-    return 'diamond';
+    return "diamond";
   }
   if (letters >= 7) {
-    return 'sapphire';
+    return "sapphire";
   }
   if (letters >= 6) {
-    return 'amber';
+    return "amber";
   }
   if (letters >= 5) {
-    return 'emerald';
+    return "emerald";
   }
   return null;
 }
@@ -216,25 +203,15 @@ export function scorePath(board: Board, path: Pos[], mult: number): WordScore {
   const tiles = path.map((p) => tileAt(board, p)).filter((t): t is Tile => !!t);
   const letters = tiles.reduce((n, t) => n + t.letter.length, 0);
   const value = tiles.reduce((s, t) => s + letterValue(t.letter), 0);
-  const base = Math.round(
-    value * SCORING.pointsPerLetterValue * lengthMultiplier(letters)
-  );
-  const gemMultiplier = tiles.reduce(
-    (m, t) => (t.gem ? m * GEM_MULTIPLIER[t.gem] : m),
-    1
-  );
+  const base = Math.round(value * SCORING.pointsPerLetterValue * lengthMultiplier(letters));
+  const gemMultiplier = tiles.reduce((m, t) => (t.gem ? m * GEM_MULTIPLIER[t.gem] : m), 1);
   const fireBonus = tiles.filter((t) => t.fire).length * SCORING.fireOutBonus;
   const total = Math.round((base * gemMultiplier + fireBonus) * mult);
   return { base, gemMultiplier, fireBonus, total };
 }
 
 /** Removes the word's tiles, drops new ones in, then lets fire burn. */
-export function submitPath(
-  board: Board,
-  path: Pos[],
-  rules: TurnRules,
-  rng: Rng = Math.random
-): TurnResult {
+export function submitPath(board: Board, path: Pos[], rules: TurnRules, rng: Rng = Math.random): TurnResult {
   const next = cloneBoard(board);
   const used = path.map((p) => tileAt(board, p)).filter((t): t is Tile => !!t);
   const usedIds = new Set(used.map((t) => t.id));
@@ -280,11 +257,7 @@ export function submitPath(
   }
 
   let fireSpawned = false;
-  if (
-    rules.fireChance > 0 &&
-    letters <= rules.fireWordMax &&
-    rng() < rules.fireChance
-  ) {
+  if (rules.fireChance > 0 && letters <= rules.fireWordMax && rng() < rules.fireChance) {
     const options = fresh.filter((t) => !t.gem);
     if (options.length) {
       pick(rng, options).fire = true;
@@ -292,9 +265,7 @@ export function submitPath(
     }
   }
 
-  const gameOver = next.columns.some(
-    (col) => col[next.rows - 1]?.fire === true
-  );
+  const gameOver = next.columns.some((col) => col[next.rows - 1]?.fire === true);
   return {
     board: next,
     gemSpawned,
@@ -309,7 +280,7 @@ export function submitPath(
 export function shuffleBoard(board: Board, rng: Rng = Math.random): Board {
   const next = cloneBoard(board);
   next.columns = next.columns.map((col) =>
-    col.map((t) => (t.fire ? t : { ...newTile(next, rng), gem: t.gem }))
+    col.map((t) => (t.fire ? t : { ...newTile(next, rng), gem: t.gem })),
   );
   return next;
 }
@@ -320,11 +291,11 @@ export function tokenize(word: string): string[] | null {
   const tiles: string[] = [];
   for (let i = 0; i < upper.length; i++) {
     const ch = upper[i] as string;
-    if (ch === 'Q') {
-      if (upper[i + 1] !== 'U') {
+    if (ch === "Q") {
+      if (upper[i + 1] !== "U") {
         return null;
       }
-      tiles.push('QU');
+      tiles.push("QU");
       i++;
     } else {
       tiles.push(ch);
@@ -337,11 +308,7 @@ export function tokenize(word: string): string[] | null {
  * Writes a word onto a random connected path of plain tiles, so the bonus
  * word is always possible to make. Returns null if it cannot fit.
  */
-export function plantWord(
-  board: Board,
-  word: string,
-  rng: Rng = Math.random
-): Board | null {
+export function plantWord(board: Board, word: string, rng: Rng = Math.random): Board | null {
   const tokens = tokenize(word);
   if (!tokens || !tokens.length) {
     return null;
@@ -358,9 +325,7 @@ export function plantWord(
     const last = path[path.length - 1] as Pos;
     const options = shuffle(
       rng,
-      neighbors(board, last).filter(
-        (p) => usable(p) && !path.some((q) => samePos(q, p))
-      )
+      neighbors(board, last).filter((p) => usable(p) && !path.some((q) => samePos(q, p))),
     );
     for (const p of options) {
       const found = walk([...path, p]);

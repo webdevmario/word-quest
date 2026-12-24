@@ -12,7 +12,7 @@ interface Particle {
   vr: number;
   size: number;
   color: string;
-  kind: 'spark' | 'paper' | 'star';
+  kind: "spark" | "paper" | "star";
   life: number;
   max: number;
   gravity: number;
@@ -25,12 +25,11 @@ let frame = 0;
 let dpr = 1;
 
 const reduceMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function attachCanvas(el: HTMLCanvasElement | null) {
   canvas = el;
-  ctx = el?.getContext('2d') ?? null;
+  ctx = el?.getContext("2d") ?? null;
   resize();
 }
 
@@ -43,10 +42,10 @@ export function resize() {
   canvas.height = window.innerHeight * dpr;
 }
 
-export const GOLD = ['#f7e3a6', '#f0cf72', '#e2b04a', '#fff6d6'];
-export const JEWELS = ['#2eb872', '#3a7bd5', '#d6455b', '#9b5de5', '#f0a830'];
+export const GOLD = ["#f7e3a6", "#f0cf72", "#e2b04a", "#fff6d6"];
+export const JEWELS = ["#2eb872", "#3a7bd5", "#d6455b", "#9b5de5", "#f0a830"];
 
-function spawn(p: Omit<Particle, 'life'>) {
+function spawn(p: Omit<Particle, "life">) {
   particles.push({ ...p, life: 0 });
   if (!frame) {
     frame = requestAnimationFrame(tick);
@@ -54,13 +53,7 @@ function spawn(p: Omit<Particle, 'life'>) {
 }
 
 /** Sparks shooting out of a point, e.g. a tile that was just used. */
-export function sparks(
-  x: number,
-  y: number,
-  count: number,
-  colors = GOLD,
-  power = 1
-) {
+export function sparks(x: number, y: number, count: number, colors = GOLD, power = 1) {
   const n = reduceMotion() ? Math.ceil(count / 4) : count;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -74,7 +67,7 @@ export function sparks(
       vr: 0,
       size: 1.5 + Math.random() * 2.5,
       color: colors[i % colors.length] as string,
-      kind: Math.random() < 0.15 ? 'star' : 'spark',
+      kind: Math.random() < 0.15 ? "star" : "spark",
       max: 30 + Math.random() * 30,
       gravity: 0.12,
     });
@@ -82,13 +75,7 @@ export function sparks(
 }
 
 /** A burst of paper confetti. */
-export function burst(
-  x: number,
-  y: number,
-  count: number,
-  colors = [...GOLD, ...JEWELS],
-  power = 1
-) {
+export function burst(x: number, y: number, count: number, colors = [...GOLD, ...JEWELS], power = 1) {
   const n = reduceMotion() ? Math.ceil(count / 4) : count;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2;
@@ -102,7 +89,7 @@ export function burst(
       vr: (Math.random() - 0.5) * 0.4,
       size: 6 + Math.random() * 6,
       color: colors[i % colors.length] as string,
-      kind: 'paper',
+      kind: "paper",
       max: 80 + Math.random() * 60,
       gravity: 0.3,
     });
@@ -112,10 +99,7 @@ export function burst(
 /** Confetti falling from the top of the screen. */
 export function rain(colors = [...GOLD, ...JEWELS]) {
   for (let i = 0; i < 8; i++) {
-    setTimeout(
-      () => burst(Math.random() * window.innerWidth, -20, 20, colors, 0.55),
-      i * 120
-    );
+    setTimeout(() => burst(Math.random() * window.innerWidth, -20, 20, colors, 0.55), i * 120);
   }
 }
 
@@ -139,9 +123,7 @@ function tick() {
   const c = ctx;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, window.innerWidth, window.innerHeight);
-  particles = particles.filter(
-    (p) => p.life < p.max && p.y < window.innerHeight + 40
-  );
+  particles = particles.filter((p) => p.life < p.max && p.y < window.innerHeight + 40);
   for (const p of particles) {
     p.vy += p.gravity;
     p.vx *= 0.98;
@@ -153,11 +135,11 @@ function tick() {
     c.save();
     c.globalAlpha = alpha;
     c.fillStyle = p.color;
-    if (p.kind === 'spark') {
+    if (p.kind === "spark") {
       // Draw sparks as short streaks along their motion.
       c.strokeStyle = p.color;
       c.lineWidth = p.size;
-      c.lineCap = 'round';
+      c.lineCap = "round";
       c.shadowColor = p.color;
       c.shadowBlur = 8;
       c.beginPath();
@@ -167,17 +149,12 @@ function tick() {
     } else {
       c.translate(p.x, p.y);
       c.rotate(p.rot);
-      if (p.kind === 'star') {
+      if (p.kind === "star") {
         c.shadowColor = p.color;
         c.shadowBlur = 10;
         drawStar(c, p.size * 2);
       } else {
-        c.fillRect(
-          -p.size / 2,
-          -p.size / 3,
-          p.size,
-          (p.size / 1.5) * Math.abs(Math.cos(p.life * 0.15))
-        );
+        c.fillRect(-p.size / 2, -p.size / 3, p.size, (p.size / 1.5) * Math.abs(Math.cos(p.life * 0.15)));
       }
     }
     c.restore();

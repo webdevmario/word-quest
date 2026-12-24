@@ -1,6 +1,6 @@
-import { House } from 'lucide-react';
+import { House } from "lucide-react";
 
-import { inHub } from '@/app/hub';
+import { inHub } from "@/app/hub";
 
 /** "Home" back to the Tater Tot Games screen (/games/); only shown inside the hub. */
 export function HubHomeLink() {

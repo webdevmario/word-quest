@@ -1,38 +1,28 @@
-import clsx from 'clsx';
+import clsx from "clsx";
 
 interface BookCoverProps {
   name: string;
   avatar: string;
   color: string;
   className?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: "sm" | "md" | "lg";
 }
 
 const SIZES = {
-  sm: 'w-14 h-[72px] text-2xl',
-  md: 'w-24 h-32 text-4xl',
-  lg: 'w-40 h-52 text-6xl',
+  sm: "w-14 h-[72px] text-2xl",
+  md: "w-24 h-32 text-4xl",
+  lg: "w-40 h-52 text-6xl",
 };
 
 /** A small cloth-bound book with the player's buddy stamped in gilt. */
-export function BookCover({
-  name,
-  avatar,
-  color,
-  className,
-  size = 'md',
-}: BookCoverProps) {
+export function BookCover({ name, avatar, color, className, size = "md" }: BookCoverProps) {
   return (
     <div
-      className={clsx(
-        'relative shrink-0 rounded-l-sm rounded-r-lg',
-        SIZES[size],
-        className
-      )}
+      className={clsx("relative shrink-0 rounded-l-sm rounded-r-lg", SIZES[size], className)}
       style={{
         background: `linear-gradient(90deg, color-mix(in oklab, ${color} 70%, black) 0 9%, color-mix(in oklab, ${color} 85%, white) 9% 11%, ${color} 11%), ${color}`,
         boxShadow:
-          'inset -6px 0 12px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.08), 4px 6px 0 rgba(0,0,0,.25), 0 14px 24px -10px rgba(0,0,0,.7)',
+          "inset -6px 0 12px rgba(0,0,0,.25), inset 0 0 0 1px rgba(255,255,255,.08), 4px 6px 0 rgba(0,0,0,.25), 0 14px 24px -10px rgba(0,0,0,.7)",
       }}
       aria-hidden
     >

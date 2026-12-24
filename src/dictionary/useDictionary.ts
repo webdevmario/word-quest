@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 
-import { loadDictionary } from '@/dictionary/dictionary';
-import type { WordDictionary } from '@/dictionary/dictionary';
-import { useAppData } from '@/store/appStore';
+import { loadDictionary } from "@/dictionary/dictionary";
+import type { WordDictionary } from "@/dictionary/dictionary";
+import { useAppData } from "@/store/appStore";
 
 /** Loads the word list and keeps the family's allowed/blocked words applied. */
 export function useDictionary() {
@@ -16,13 +16,7 @@ export function useDictionary() {
     let live = true;
     loadDictionary()
       .then((d) => live && setDict(d))
-      .catch(
-        () =>
-          live &&
-          setError(
-            'The dictionary didn’t load. Check the connection and try again.'
-          )
-      );
+      .catch(() => live && setError("The dictionary didn’t load. Check the connection and try again."));
     return () => {
       live = false;
     };

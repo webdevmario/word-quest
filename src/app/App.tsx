@@ -1,50 +1,50 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { lazy, Suspense, useEffect } from 'react';
+import { AnimatePresence, motion } from "motion/react";
+import { lazy, Suspense, useEffect } from "react";
 
-import { NavProvider, useNav } from '@/app/nav';
-import type { Screen } from '@/app/nav';
-import { loadDictionary } from '@/dictionary/dictionary';
-import { WordCard } from '@/features/learn/WordCard';
-import { HomeScreen } from '@/features/profiles/HomeScreen';
-import { ProfileEditor } from '@/features/profiles/ProfileEditor';
-import { SetupScreen } from '@/features/setup/SetupScreen';
-import { FxLayer } from '@/fx/FxLayer';
-import { setMuted } from '@/fx/sound';
-import { setSafeToReload } from '@/services/pwa';
-import { useAppData } from '@/store/appStore';
+import { NavProvider, useNav } from "@/app/nav";
+import type { Screen } from "@/app/nav";
+import { loadDictionary } from "@/dictionary/dictionary";
+import { WordCard } from "@/features/learn/WordCard";
+import { HomeScreen } from "@/features/profiles/HomeScreen";
+import { ProfileEditor } from "@/features/profiles/ProfileEditor";
+import { SetupScreen } from "@/features/setup/SetupScreen";
+import { FxLayer } from "@/fx/FxLayer";
+import { setMuted } from "@/fx/sound";
+import { setSafeToReload } from "@/services/pwa";
+import { useAppData } from "@/store/appStore";
 
-import type { ComponentType } from 'react';
+import type { ComponentType } from "react";
 
 // Game screens load on demand to keep the first load small.
 const WordBookScreen = lazy(() =>
-  import('@/features/learn/WordBookScreen').then((m) => ({
+  import("@/features/learn/WordBookScreen").then((m) => ({
     default: m.WordBookScreen,
-  }))
+  })),
 );
 const ParentArea = lazy(() =>
-  import('@/features/parent/ParentArea').then((m) => ({
+  import("@/features/parent/ParentArea").then((m) => ({
     default: m.ParentArea,
-  }))
+  })),
 );
 const TrophyRoom = lazy(() =>
-  import('@/features/trophies/TrophyRoom').then((m) => ({
+  import("@/features/trophies/TrophyRoom").then((m) => ({
     default: m.TrophyRoom,
-  }))
+  })),
 );
 const WordGuessGame = lazy(() =>
-  import('@/features/wordguess/WordGuessGame').then((m) => ({
+  import("@/features/wordguess/WordGuessGame").then((m) => ({
     default: m.WordGuessGame,
-  }))
+  })),
 );
 const WordSearchGame = lazy(() =>
-  import('@/features/wordsearch/WordSearchGame').then((m) => ({
+  import("@/features/wordsearch/WordSearchGame").then((m) => ({
     default: m.WordSearchGame,
-  }))
+  })),
 );
 const WordWormGame = lazy(() =>
-  import('@/features/wordworm/WordWormGame').then((m) => ({
+  import("@/features/wordworm/WordWormGame").then((m) => ({
     default: m.WordWormGame,
-  }))
+  })),
 );
 
 const SCREENS: Record<Screen, ComponentType> = {
@@ -68,7 +68,7 @@ function Screens() {
     void loadDictionary().catch(() => undefined);
   }, []);
   // A new version installs only on the home screen, never mid-game.
-  useEffect(() => setSafeToReload(screen === 'home'), [screen]);
+  useEffect(() => setSafeToReload(screen === "home"), [screen]);
 
   const Current = SCREENS[screen];
   return (
@@ -83,9 +83,7 @@ function Screens() {
         >
           <Suspense
             fallback={
-              <p className="pt-24 text-center font-display text-xl text-parchment-200">
-                Opening the book…
-              </p>
+              <p className="pt-24 text-center font-display text-xl text-parchment-200">Opening the book…</p>
             }
           >
             <Current />

@@ -1,25 +1,25 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from "react";
 
 /** Chromium's install prompt event; not in the DOM typings yet. */
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-export type InstallKind = 'prompt' | 'ios' | null;
+export type InstallKind = "prompt" | "ios" | null;
 
 let deferred: BeforeInstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 // The event can fire before any screen mounts, so listen from the start.
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (e) => {
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as BeforeInstallPromptEvent;
     emit();
   });
-  window.addEventListener('appinstalled', () => {
+  window.addEventListener("appinstalled", () => {
     deferred = null;
     emit();
   });
@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
 
 function isStandalone() {
   return (
-    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.matchMedia?.("(display-mode: standalone)").matches ||
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
@@ -36,7 +36,7 @@ function isStandalone() {
 function isIos() {
   return (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   );
 }
 
@@ -45,9 +45,9 @@ function getKind(): InstallKind {
     return null;
   }
   if (deferred) {
-    return 'prompt';
+    return "prompt";
   }
-  return isIos() ? 'ios' : null;
+  return isIos() ? "ios" : null;
 }
 
 function subscribe(listener: () => void) {
@@ -65,7 +65,7 @@ export async function promptInstall(): Promise<boolean> {
   emit();
   await event.prompt();
   const { outcome } = await event.userChoice;
-  return outcome === 'accepted';
+  return outcome === "accepted";
 }
 
 /**

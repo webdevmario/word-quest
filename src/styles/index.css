@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /*
  * Word Quest — "modern library".
@@ -8,8 +8,8 @@
  */
 
 @theme {
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
 
   --color-felt-950: #0b1f17;
   --color-felt-900: #10291f;
@@ -58,8 +58,7 @@
   body {
     @apply bg-felt-900 font-sans text-parchment-100 antialiased;
     min-height: 100dvh;
-    padding: var(--safe-top) var(--safe-right) var(--safe-bottom)
-      var(--safe-left);
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
     /* Felt: a soft spotlight over fine fibers. */
     background-image:
       radial-gradient(120% 80% at 50% 0%, #245a42 0%, transparent 60%),
@@ -106,11 +105,7 @@
     @apply text-ink;
     background:
       radial-gradient(120% 90% at 30% 0%, #fffaf0 0%, transparent 55%),
-      linear-gradient(
-        170deg,
-        var(--color-parchment-50),
-        var(--color-parchment-200)
-      );
+      linear-gradient(170deg, var(--color-parchment-50), var(--color-parchment-200));
     box-shadow:
       inset 0 0 0 1px rgb(124 87 19 / 0.25),
       inset 0 -6px 18px rgb(150 110 50 / 0.12),
@@ -148,8 +143,8 @@
     font-family: var(--font-display);
     font-weight: 700;
     font-variation-settings:
-      'SOFT' 100,
-      'opsz' 72;
+      "SOFT" 100,
+      "opsz" 72;
     line-height: 1;
     user-select: none;
     box-shadow:
@@ -162,7 +157,7 @@
       box-shadow 140ms ease,
       filter 140ms ease;
   }
-  .tile[data-selected='true'] {
+  .tile[data-selected="true"] {
     --tile-face: linear-gradient(
       165deg,
       var(--color-gilt-200) 0%,
@@ -209,25 +204,19 @@
     text-shadow: 0 1px 1px rgb(0 0 0 / 0.45);
     animation: gem-glint 3.2s ease-in-out infinite;
   }
-  .tile[data-gem='diamond'],
-  .tile[data-gem='crystal'] {
+  .tile[data-gem="diamond"],
+  .tile[data-gem="crystal"] {
     --tile-ink: var(--color-ink);
     text-shadow: none;
   }
-  .tile[data-fire='true'] {
+  .tile[data-fire="true"] {
     --tile-ink: #fff4e0;
-    --tile-face: radial-gradient(
-      120% 100% at 50% 100%,
-      #ffd36b 0%,
-      #ff8a3d 35%,
-      #d9361c 70%,
-      #7a1608 100%
-    );
+    --tile-face: radial-gradient(120% 100% at 50% 100%, #ffd36b 0%, #ff8a3d 35%, #d9361c 70%, #7a1608 100%);
     --tile-edge: #5a1205;
     text-shadow: 0 1px 2px rgb(90 18 5 / 0.8);
     animation: ember 1.1s ease-in-out infinite alternate;
   }
-  .tile[data-hint='true'] {
+  .tile[data-hint="true"] {
     animation: hint-pulse 0.7s ease-in-out 4;
   }
   .tile.shake {
@@ -237,9 +226,7 @@
   .tray {
     border-radius: 22px;
     padding: 10px;
-    background:
-      linear-gradient(180deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.05)),
-      var(--color-walnut-900);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.05)), var(--color-walnut-900);
     box-shadow:
       inset 0 3px 10px rgb(0 0 0 / 0.6),
       inset 0 0 0 1px rgb(226 176 74 / 0.22),
