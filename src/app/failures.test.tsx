@@ -88,8 +88,11 @@ describe("WordCard", () => {
     await press("open");
     expect(await screen.findByText(/Couldn’t look this word up/)).toBeInTheDocument();
     await press("close");
-    fetcher.mockResolvedValue(new Response("{}", { status: 404 }));
+    let answer: (res: Response) => void = () => undefined;
+    fetcher.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     await press("open");
+    expect(await screen.findByText("Looking it up…")).toBeInTheDocument();
+    answer(new Response("{}", { status: 404 }));
     expect(await screen.findByText(/no meaning saved for this word yet/)).toBeInTheDocument();
   });
 });
