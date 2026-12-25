@@ -12,7 +12,7 @@ npm run test:e2e   # Playwright smoke tests (starts the dev server)
 
 ## Hosting
 
-- Live on the tailnet at https://shady-mac-mini.taila545c3.ts.net (port 443) and inside the Tater Tot Academy hub at
+- Live on the tailnet, port 443 (the full address is on its Springboard tile), and inside the Tater Tot Academy hub at
   :8453/word-quest/ (same build; `base: './'` makes it work under that path).
 - Deploys and the LaunchAgent use devkit (`~/Documents/development/projects/devkit`, private; its tools
   are on PATH in `~/.local/bin`). Moved onto it 2026-12-07.
