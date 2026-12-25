@@ -55,5 +55,5 @@ and GitHub runs it plus the build on every PR. The pre-commit hook lints and for
 
 ## Open work
 
-- (2026-12-24) Code standards: shared settings and messages when something fails (branch `claude/standards`). Dependency
-  upgrades come later.
+- (2026-12-24) Code standards: shared settings and messages when something fails (branch `claude/standards`). Dependencies
+  are up to date (2026-12-24).
